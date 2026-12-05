@@ -299,11 +299,11 @@ Then open <http://localhost:5125>. The application builds and renders, but the p
 
 ## Team
 
-| Name | Section |
-|---|---|
-| Abdel-Rahman Mahmoud | 1 |
-| Hassan Nezar | 7 |
-| Omar Saeed | 8 |
-| Amr Ashraf Hamdi | 3 |
+| Name |
+|---|
+| Abdel-Rahman Mahmoud |
+| Hassan Nezar |
+| Omar Saeed |
+| Amr Ashraf Hamdi |
 
-**Team 43** · CSAI 202 – Introduction to Database Systems · Fall 2026.
+CSAI 202 – Introduction to Database Systems · Fall 2026.
