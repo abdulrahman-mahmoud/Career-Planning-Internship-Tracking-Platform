@@ -306,4 +306,4 @@ Then open <http://localhost:5125>. The application builds and renders, but the p
 | Omar Saeed | 8 |
 | Amr Ashraf Hamdi | 3 |
 
-**Team 43** · CSAI 202 – Introduction to Database Systems · Fall 2026 · Zewail City of Science, Technology and Innovation, School of Computational Sciences and Artificial Intelligence.
+**Team 43** · CSAI 202 – Introduction to Database Systems · Fall 2026.
