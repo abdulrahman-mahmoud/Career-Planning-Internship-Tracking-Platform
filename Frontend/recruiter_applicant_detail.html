@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Applicant Detail — Recruiter Portal — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="recruiter_dashboard.html">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search postings, applicants..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='recruiter_notifications.html'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">KM</div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">Karim Mansour</span>
+          <span class="text-[11px] text-muted leading-tight">Paymob • Company Representative</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar: Recruiter Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Recruiter Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="recruiter_dashboard.html">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="recruiter_company_profile.html">
+          <span class="material-symbols-outlined text-[19px]">apartment</span>
+          <span>Company Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="recruiter_my_postings.html">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>My Postings</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="recruiter_posting_applicants.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">groups</span>
+            <span>Applicants</span>
+          </div>
+          <span class="font-mono text-xs text-terracotta bg-surface border border-terracotta/20 px-1.5 py-0.5 rounded">19</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="recruiter_notifications.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+          <span class="font-mono text-xs text-terracotta bg-terracotta/10 border border-terracotta/20 px-1.5 py-0.5 rounded">3</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="pl-60 pt-14">
+    <main class="max-w-[1280px] mx-auto px-8 py-8 space-y-6">
+      <!-- Contextual Back Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-whisper">
+        <div class="space-y-1">
+          <a href="recruiter_posting_applicants.html" class="text-xs font-medium text-muted hover:text-ink inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+            <span>Back to Backend Engineering Intern Applicants</span>
+          </a>
+          <div class="flex items-center gap-3 pt-1">
+            <div class="w-10 h-10 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-sm font-bold">YA</div>
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-ink">Youssef Abdelrahman</h1>
+              <p class="text-xs text-muted">Data Science &amp; AI • Junior • GPA <span class="font-mono font-semibold text-ink">3.65</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-terracotta-subtle text-terracotta border border-terracotta/20">75% Skill Match (3/4)</span>
+          <span id="current-status-badge" class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-zinc-100 text-ink border border-zinc-300">Shortlisted</span>
+        </div>
+      </div>
+
+      <!-- Two-Column Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left 8 Cols: Skills, Courses, Projects, Goals, Cover Letter -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Skills & Match Score -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-whisper pb-3">
+              <h2 class="text-sm font-bold text-ink">Skills &amp; Requirement Match</h2>
+              <span class="text-xs font-mono text-terracotta font-semibold">75% (3 of 4 required)</span>
+            </div>
+
+            <!-- Required Skills Chips -->
+            <div class="space-y-2">
+              <div class="text-xs font-medium text-muted">Required by Posting:</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">check</span>
+                  <span>Python • Advanced (Matched)</span>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">check</span>
+                  <span>PostgreSQL • Intermediate (Matched)</span>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">check</span>
+                  <span>REST APIs • Intermediate (Matched)</span>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200 inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">close</span>
+                  <span>Docker (Missing)</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Additional Student Skills -->
+            <div class="space-y-2 pt-2 border-t border-whisper">
+              <div class="text-xs font-medium text-muted">Additional Student Skills:</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-full text-xs bg-canvas border border-whisper text-ink">Git • Advanced</span>
+                <span class="px-2.5 py-1 rounded-full text-xs bg-canvas border border-whisper text-ink">SQL • Advanced</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Courses -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-ink border-b border-whisper pb-3">Courses</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-whisper text-muted font-mono uppercase">
+                    <th class="py-2 pr-4 font-medium">CourseCode</th>
+                    <th class="py-2 pr-4 font-medium">CourseName</th>
+                    <th class="py-2 pr-4 font-medium">Credits</th>
+                    <th class="py-2 pr-4 font-medium">Term</th>
+                    <th class="py-2 pr-4 font-medium">Grade</th>
+                    <th class="py-2 font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-whisper">
+                  <tr>
+                    <td class="py-2.5 pr-4 font-mono text-ink">CSAI 302</td>
+                    <td class="py-2.5 pr-4 font-medium text-ink">Database Systems</td>
+                    <td class="py-2.5 pr-4 font-mono text-muted">3</td>
+                    <td class="py-2.5 pr-4 font-mono text-muted">Spring 2026</td>
+                    <td class="py-2.5 pr-4 font-mono font-semibold text-ink">A</td>
+                    <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">Completed</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-4 font-mono text-ink">CSAI 315</td>
+                    <td class="py-2.5 pr-4 font-medium text-ink">Software Engineering</td>
+                    <td class="py-2.5 pr-4 font-mono text-muted">3</td>
+                    <td class="py-2.5 pr-4 font-mono text-muted">Fall 2026</td>
+                    <td class="py-2.5 pr-4 font-mono text-muted">—</td>
+                    <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200 font-mono">Enrolled</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Projects -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-ink border-b border-whisper pb-3">Projects</h2>
+            <div class="space-y-3">
+              <div class="p-4 rounded-lg bg-canvas border border-whisper space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-semibold text-ink">Fintech Ledger API</h3>
+                  <span class="text-[11px] font-mono text-muted">2026-02-01 – 2026-05-15</span>
+                </div>
+                <p class="text-xs text-muted leading-relaxed">Built a double-entry transaction ledger service in Python and PostgreSQL with idempotent REST endpoints.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Career Goals & Cover Letter -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-ink border-b border-whisper pb-3">Career Goals &amp; Cover Letter</h2>
+            <div class="space-y-2">
+              <div class="text-xs font-medium text-muted">CareerGoals</div>
+              <ul class="list-disc list-inside text-xs text-ink space-y-1">
+                <li>Build reliable backend payment systems in Egypt&#39;s fintech sector.</li>
+                <li>Gain production experience with relational databases and API design.</li>
+              </ul>
+            </div>
+            <div class="space-y-1.5 pt-3 border-t border-whisper">
+              <div class="text-xs font-medium text-muted">CoverLetter</div>
+              <p class="text-xs text-ink leading-relaxed bg-canvas border border-whisper rounded-lg p-3.5">
+                I am a Junior Data Science &amp; AI student with strong coursework in Database Systems (grade A) and hands-on experience building Python and PostgreSQL REST APIs. I am eager to contribute to Paymob&#39;s core payments engineering team this summer.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right 4 Cols: Update Status Control + StatusHistory Timeline -->
+        <div class="lg:col-span-4 space-y-6">
+          <!-- Update Status Control -->
+          <section class="bg-surface border border-whisper rounded-xl p-5 shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-ink border-b border-whisper pb-3">Update Status</h2>
+            <div id="status-save-msg" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+              Status updated and recorded in history.
+            </div>
+            <form id="update-status-form" class="space-y-3" novalidate>
+              <div class="space-y-1">
+                <label for="new-status" class="block text-xs font-medium text-ink">Status</label>
+                <select id="new-status" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                  <option value="Submitted">Submitted</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Shortlisted" selected>Shortlisted</option>
+                  <option value="Interview">Interview</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Withdrawn">Withdrawn</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="status-note" class="block text-xs font-medium text-ink">Note</label>
+                <textarea id="status-note" rows="3" placeholder="Add a note for the status history..." class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink placeholder:text-muted focus:border-terracotta focus:ring-1 focus:ring-terracotta"></textarea>
+                <p id="err-status-note" class="hidden text-[11px] text-red-600 font-medium">Please enter a note explaining the status change.</p>
+              </div>
+              <button type="submit" class="w-full py-2 px-4 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold shadow-sm transition-colors">
+                Save Status
+              </button>
+            </form>
+          </section>
+
+          <!-- StatusHistory Timeline -->
+          <section class="bg-surface border border-whisper rounded-xl p-5 shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-ink border-b border-whisper pb-3">Status History</h2>
+            <div id="history-timeline" class="space-y-4 text-xs">
+              <div class="border-l-2 border-terracotta pl-3 space-y-0.5">
+                <div class="font-semibold text-ink">Shortlisted</div>
+                <div class="text-muted font-mono text-[11px]">2026-12-01 14:20 • Karim Mansour</div>
+                <p class="text-ink pt-0.5">Strong PostgreSQL coursework and API project.</p>
+              </div>
+              <div class="border-l-2 border-whisper pl-3 space-y-0.5">
+                <div class="font-semibold text-ink">Under Review</div>
+                <div class="text-muted font-mono text-[11px]">2026-11-30 10:05 • Karim Mansour</div>
+                <p class="text-muted pt-0.5">Initial screening started.</p>
+              </div>
+              <div class="border-l-2 border-whisper pl-3 space-y-0.5">
+                <div class="font-semibold text-ink">Submitted</div>
+                <div class="text-muted font-mono text-[11px]">2026-11-29 18:42 • Youssef Abdelrahman</div>
+                <p class="text-muted pt-0.5">Application submitted.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('update-status-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const status = document.getElementById('new-status').value;
+      const note = document.getElementById('status-note').value.trim();
+      const err = document.getElementById('err-status-note');
+      const msg = document.getElementById('status-save-msg');
+
+      if (!note) {
+        err.classList.remove('hidden');
+        msg.classList.add('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      msg.classList.remove('hidden');
+      document.getElementById('current-status-badge').textContent = status;
+
+      const timeline = document.getElementById('history-timeline');
+      const item = document.createElement('div');
+      item.className = 'border-l-2 border-terracotta pl-3 space-y-0.5';
+      item.innerHTML = `<div class="font-semibold text-ink">${status}</div><div class="text-muted font-mono text-[11px]">Just now • Karim Mansour</div><p class="text-ink pt-0.5">${note}</p>`;
+      timeline.prepend(item);
+      document.getElementById('status-note').value = '';
+    });
+  </script>
+
+
+</body></html>

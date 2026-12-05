@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Courses — Admin Console — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="admin_overview.html">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search users, companies, postings..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='admin_announcements.html'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">HE</div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">Hoda El-Gamal</span>
+          <span class="text-[11px] text-muted leading-tight">CareerPath • Administrator</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto pb-12">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Admin Console</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_overview.html">
+          <span class="material-symbols-outlined text-[19px]">monitoring</span>
+          <span>Overview</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_company_approvals.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">verified_user</span>
+            <span>Company Approvals</span>
+          </div>
+          <span class="font-mono text-xs text-terracotta bg-terracotta/10 border border-terracotta/20 px-1.5 py-0.5 rounded">3</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_accounts.html">
+          <span class="material-symbols-outlined text-[19px]">manage_accounts</span>
+          <span>Accounts</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_admins.html">
+          <span class="material-symbols-outlined text-[19px]">admin_panel_settings</span>
+          <span>Admins</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_skills.html">
+          <span class="material-symbols-outlined text-[19px]">psychology</span>
+          <span>Skills</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="admin_courses.html">
+          <span class="material-symbols-outlined text-[19px]">menu_book</span>
+          <span>Courses</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_postings.html">
+          <span class="material-symbols-outlined text-[19px]">fact_check</span>
+          <span>Postings</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_applications.html">
+          <span class="material-symbols-outlined text-[19px]">assignment</span>
+          <span>Applications</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_reports.html">
+          <span class="material-symbols-outlined text-[19px]">insights</span>
+          <span>Reports</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="admin_announcements.html">
+          <span class="material-symbols-outlined text-[19px]">campaign</span>
+          <span>Announcements</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="pl-60 pt-14">
+    <main class="max-w-[1280px] mx-auto px-8 py-8 space-y-6">
+      <div class="pb-4 border-b border-whisper">
+        <h1 class="text-2xl font-bold tracking-tight text-ink">Courses Master List</h1>
+        <p class="text-sm text-muted mt-1">Manage reference courses picked by students.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section class="lg:col-span-8 bg-surface border border-whisper rounded-xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-whisper bg-canvas text-[11px] font-mono uppercase text-muted">
+                  <th class="py-3 px-6 font-medium">CourseCode</th>
+                  <th class="py-3 px-4 font-medium">CourseName</th>
+                  <th class="py-3 px-4 font-medium">Credits</th>
+                  <th class="py-3 px-6 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="courses-tbody" class="divide-y divide-whisper text-sm"></tbody>
+            </table>
+          </div>
+          <div id="courses-empty" class="hidden p-10 text-center text-xs text-muted">No courses in master list.</div>
+        </section>
+
+        <section class="lg:col-span-4 bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+          <h2 class="text-sm font-bold text-ink border-b border-whisper pb-3">Add Course</h2>
+          <form id="course-form" class="space-y-4" novalidate>
+            <div class="space-y-1">
+              <label for="cr-code" class="block text-xs font-medium text-ink">CourseCode</label>
+              <input id="cr-code" type="text" placeholder="CSAI 401" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm font-mono text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <p id="err-cr-code" class="hidden text-[11px] text-red-600 font-medium">CourseCode is required.</p>
+            </div>
+            <div class="space-y-1">
+              <label for="cr-name" class="block text-xs font-medium text-ink">CourseName</label>
+              <input id="cr-name" type="text" placeholder="Distributed Systems" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <p id="err-cr-name" class="hidden text-[11px] text-red-600 font-medium">CourseName is required.</p>
+            </div>
+            <div class="space-y-1">
+              <label for="cr-credits" class="block text-xs font-medium text-ink">Credits</label>
+              <input id="cr-credits" type="number" min="1" max="6" placeholder="3" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm font-mono text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <p id="err-cr-credits" class="hidden text-[11px] text-red-600 font-medium">Enter credits between 1 and 6.</p>
+            </div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold shadow-sm transition-colors">
+              Save Course
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let COURSES = [
+      { code: 'CSAI 201', name: 'Data Structures & Algorithms', credits: 3 },
+      { code: 'CSAI 302', name: 'Database Systems', credits: 3 },
+      { code: 'CSAI 315', name: 'Software Engineering', credits: 3 },
+      { code: 'DSAI 310', name: 'Machine Learning', credits: 3 },
+      { code: 'CIE 321', name: 'Computer Networks', credits: 3 }
+    ];
+
+    function deleteCourse(code) {
+      COURSES = COURSES.filter(c => c.code !== code);
+      renderCourses();
+    }
+
+    function renderCourses() {
+      const tbody = document.getElementById('courses-tbody');
+      const empty = document.getElementById('courses-empty');
+      if (COURSES.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = COURSES.map(c => `
+        <tr class="hover:bg-canvas/60">
+          <td class="py-3.5 px-6 font-mono text-xs font-semibold text-ink">${c.code}</td>
+          <td class="py-3.5 px-4 text-sm text-ink">${c.name}</td>
+          <td class="py-3.5 px-4 font-mono text-xs text-muted">${c.credits}</td>
+          <td class="py-3.5 px-6 text-right">
+            <div class="inline-flex items-center gap-2 text-xs font-medium">
+              <button type="button" onclick="document.getElementById('cr-code').value='${c.code}';document.getElementById('cr-name').value='${c.name}';document.getElementById('cr-credits').value='${c.credits}'" class="px-2.5 py-1 rounded border border-whisper bg-surface hover:bg-canvas text-ink">Edit</button>
+              <button type="button" onclick="deleteCourse('${c.code}')" class="px-2.5 py-1 rounded border border-red-200 bg-red-50 text-red-700 hover:bg-red-100">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+    renderCourses();
+
+    document.getElementById('course-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const code = document.getElementById('cr-code').value.trim();
+      const name = document.getElementById('cr-name').value.trim();
+      const credits = Number(document.getElementById('cr-credits').value);
+
+      const codeOk = code.length > 0;
+      const nameOk = name.length > 0;
+      const credOk = credits >= 1 && credits <= 6;
+
+      document.getElementById('err-cr-code').classList.toggle('hidden', codeOk);
+      document.getElementById('err-cr-name').classList.toggle('hidden', nameOk);
+      document.getElementById('err-cr-credits').classList.toggle('hidden', credOk);
+      if (!codeOk || !nameOk || !credOk) return;
+
+      const existing = COURSES.find(c => c.code.toLowerCase() === code.toLowerCase());
+      if (existing) { existing.name = name; existing.credits = credits; }
+      else COURSES.push({ code, name, credits });
+      renderCourses();
+      this.reset();
+    });
+  </script>
+
+
+</body></html>

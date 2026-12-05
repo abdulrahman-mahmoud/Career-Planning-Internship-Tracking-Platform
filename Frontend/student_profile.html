@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Student Profile — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="student_dashboard_clear_intuitive.html">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" placeholder="Search internships, companies..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='student_notifications.html'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="relative">
+        <button type="button" onclick="document.getElementById(&#39;profile-user-menu&#39;).classList.toggle(&#39;hidden&#39;)" class="flex items-center gap-2.5 text-left rounded-lg px-1.5 py-1 hover:bg-canvas transition-colors">
+          <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">NE</div>
+          <div class="hidden sm:flex flex-col text-left">
+            <span class="text-xs font-semibold text-ink leading-tight">Nourhan El-Masry</span>
+            <span class="text-[11px] text-muted leading-tight">Senior • Computer Science</span>
+          </div>
+          <span class="material-symbols-outlined text-[16px] text-muted">expand_more</span>
+        </button>
+        <div id="profile-user-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-whisper rounded-lg shadow-lg py-1 z-50 text-xs">
+          <a href="auth_change_password.html?role=student" class="flex items-center gap-2 px-3 py-2 text-ink hover:bg-canvas">
+            <span class="material-symbols-outlined text-[16px] text-muted">lock_reset</span>
+            <span>Change Password</span>
+          </a>
+          <div class="border-t border-whisper my-1"></div>
+          <a href="auth_log_in.html" class="flex items-center gap-2 px-3 py-2 text-red-600 hover:bg-canvas">
+            <span class="material-symbols-outlined text-[16px]">logout</span>
+            <span>Log Out</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar: Student Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto pb-12">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Student Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="student_dashboard_clear_intuitive.html">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="student_profile.html">
+          <span class="material-symbols-outlined text-[19px]">person</span>
+          <span>Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="internships_directory_interactive_filters.html">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>Internships</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="my_applications_editorial.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">send</span>
+            <span>My Applications</span>
+          </div>
+          <span class="font-mono text-xs text-muted bg-canvas border border-whisper px-1.5 py-0.5 rounded">4</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="student_notifications.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+          <span class="font-mono text-xs text-terracotta bg-terracotta/10 border border-terracotta/20 px-1.5 py-0.5 rounded">3</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="pl-60 pt-14">
+    <main class="max-w-[1280px] mx-auto px-8 py-8 space-y-8">
+      <!-- Profile Summary Card (No avatar photo, no GitHub URL, no location, no Export Dossier) -->
+      <section class="bg-surface border border-whisper rounded-xl p-6 lg:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-whisper">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-xl bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-lg font-bold">NE</div>
+            <div>
+              <h1 class="text-2xl font-bold text-ink tracking-tight">Nourhan El-Masry</h1>
+              <p class="text-xs font-mono text-muted mt-1">n.elmasry@university.edu</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">University</span>
+            <span class="text-sm font-semibold text-ink mt-1 block">University of Science and Technology</span>
+          </div>
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Major</span>
+            <span class="text-sm font-semibold text-ink mt-1 block">Computer Science &amp; AI</span>
+          </div>
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">GPA</span>
+            <span class="font-mono text-xl font-bold text-ink mt-1 block">3.82 <span class="text-xs font-normal text-muted">/ 4.00</span></span>
+          </div>
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">StudyYear</span>
+            <span class="text-sm font-semibold text-ink mt-1 block">Senior</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left 8 Cols: Skills, Courses, Projects -->
+        <div class="lg:col-span-8 space-y-8">
+          <!-- Skills (Picked from searchable master list) -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-whisper pb-3">
+              <div>
+                <h2 class="text-base font-bold text-ink">Skills</h2>
+                <p class="text-xs text-muted mt-0.5">Select skills from the master list and set your proficiency level.</p>
+              </div>
+              <span id="skill-count" class="font-mono text-xs text-muted bg-canvas border border-whisper px-2 py-0.5 rounded">4 skills</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+              <div class="sm:col-span-6 relative">
+                <input id="master-skill-search" type="text" placeholder="Search master skill list..." oninput="filterMasterSkills(this.value)" onfocus="document.getElementById(&#39;master-skill-dd&#39;).classList.remove(&#39;hidden&#39;)" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                <div id="master-skill-dd" class="hidden absolute left-0 right-0 mt-1 bg-surface border border-whisper rounded-lg shadow-lg z-20 max-h-36 overflow-y-auto divide-y divide-whisper"></div>
+              </div>
+              <div class="sm:col-span-4">
+                <select id="skill-proficiency" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced" selected>Advanced</option>
+                  <option value="Expert">Expert</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <button type="button" onclick="addSelectedSkill()" class="w-full py-2 px-3 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold">Add</button>
+              </div>
+            </div>
+            <p id="err-skill-pick" class="hidden text-[11px] text-red-600 font-medium">Pick a skill from the searchable master list.</p>
+
+            <div id="student-skills-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </section>
+
+          <!-- Courses (Picked from searchable master list; exact columns) -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-whisper pb-3">
+              <h2 class="text-base font-bold text-ink">Courses</h2>
+              <span class="text-xs font-mono text-muted">Picked from master list</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-5">
+                <select id="course-picker" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink">
+                  <option value>Select course from master list...</option>
+                  <option value="CSAI 201|Data Structures &amp; Algorithms|3">CSAI 201 — Data Structures &amp; Algorithms (3 cr)</option>
+                  <option value="DSAI 310|Machine Learning|3">DSAI 310 — Machine Learning (3 cr)</option>
+                  <option value="CIE 321|Computer Networks|3">CIE 321 — Computer Networks (3 cr)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <input id="course-term" type="text" placeholder="Fall 2026" class="w-full px-2.5 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink">
+              </div>
+              <div class="sm:col-span-2">
+                <input id="course-grade" type="text" placeholder="A-" class="w-full px-2.5 py-2 rounded-lg border border-whisper bg-canvas text-xs font-mono text-ink">
+              </div>
+              <div class="sm:col-span-2">
+                <select id="course-status" class="w-full px-2 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink">
+                  <option value="Completed">Completed</option>
+                  <option value="Enrolled">Enrolled</option>
+                </select>
+              </div>
+              <div class="sm:col-span-1">
+                <button type="button" onclick="addCourse()" class="w-full py-2 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold">+</button>
+              </div>
+            </div>
+            <p id="err-course-pick" class="hidden text-[11px] text-red-600 font-medium">Select a course and enter a term.</p>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-whisper bg-canvas font-mono uppercase text-muted">
+                    <th class="py-2.5 px-3 font-medium">CourseCode</th>
+                    <th class="py-2.5 px-3 font-medium">CourseName</th>
+                    <th class="py-2.5 px-3 font-medium">Credits</th>
+                    <th class="py-2.5 px-3 font-medium">Term</th>
+                    <th class="py-2.5 px-3 font-medium">Grade</th>
+                    <th class="py-2.5 px-3 font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="courses-tbody" class="divide-y divide-whisper"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Projects (Title, Description, StartDate, EndDate + demonstrated skills multi-select) -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-whisper pb-3">
+              <h2 class="text-base font-bold text-ink">Projects</h2>
+              <button type="button" onclick="document.getElementById(&#39;add-project-form&#39;).classList.toggle(&#39;hidden&#39;)" class="text-xs font-semibold text-terracotta hover:underline">+ Add Project</button>
+            </div>
+
+            <form id="add-project-form" class="hidden p-4 rounded-lg bg-canvas border border-whisper space-y-3" novalidate>
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-ink">Title</label>
+                <input id="proj-title" type="text" placeholder="Real-Time Payment Fraud Detector" class="w-full px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs text-ink">
+                <p id="err-proj-title" class="hidden text-[11px] text-red-600 font-medium">Title is required.</p>
+              </div>
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-ink">Description</label>
+                <textarea id="proj-desc" rows="2" placeholder="Short project summary..." class="w-full px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs text-ink"></textarea>
+                <p id="err-proj-desc" class="hidden text-[11px] text-red-600 font-medium">Description is required.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <label class="block text-xs font-medium text-ink">StartDate</label>
+                  <input id="proj-start" type="date" class="w-full px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs font-mono text-ink">
+                </div>
+                <div class="space-y-1">
+                  <label class="block text-xs font-medium text-ink">EndDate</label>
+                  <input id="proj-end" type="date" class="w-full px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs font-mono text-ink">
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-ink">Demonstrated Skills (select from list)</label>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="proj-skill accent-terracotta" value="Python"> Python</label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="proj-skill accent-terracotta" value="PostgreSQL"> PostgreSQL</label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="proj-skill accent-terracotta" value="REST APIs"> REST APIs</label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="proj-skill accent-terracotta" value="Docker"> Docker</label>
+                </div>
+              </div>
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-terracotta text-white text-xs font-semibold">Save Project</button>
+            </form>
+
+            <div id="projects-list" class="space-y-3">
+              <div class="p-4 rounded-lg bg-canvas border border-whisper space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-semibold text-ink">Campus Shuttle Tracker</h3>
+                  <span class="text-[11px] font-mono text-muted">2026-02-01 – 2026-05-20</span>
+                </div>
+                <p class="text-xs text-muted leading-relaxed">Built a backend service and PostgreSQL database to track shuttle schedules for university students.</p>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <span class="px-2 py-0.5 rounded-full bg-surface border border-whisper text-[11px] font-mono text-ink">Python</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface border border-whisper text-[11px] font-mono text-ink">PostgreSQL</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface border border-whisper text-[11px] font-mono text-ink">REST APIs</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right 4 Cols: Simple Career Goals List -->
+        <div class="lg:col-span-4 space-y-6">
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-bold text-ink border-b border-whisper pb-3">Career Goals</h2>
+            <div class="flex gap-2">
+              <input id="goal-input" type="text" placeholder="Add a career goal..." class="flex-1 px-3 py-1.5 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <button type="button" onclick="addGoal()" class="px-3 py-1.5 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold">Add</button>
+            </div>
+            <p id="err-goal" class="hidden text-[11px] text-red-600 font-medium">Enter a goal description.</p>
+            <ul id="goals-list" class="space-y-2 text-xs"></ul>
+            <p id="goals-empty" class="hidden text-xs text-muted text-center py-4">No career goals added yet.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const MASTER_SKILLS = [
+      { name: 'Python', type: 'Technical' },
+      { name: 'PostgreSQL', type: 'Technical' },
+      { name: 'REST APIs', type: 'Technical' },
+      { name: 'Docker', type: 'Tool' },
+      { name: 'TypeScript', type: 'Technical' },
+      { name: 'Git', type: 'Tool' }
+    ];
+    let pickedMasterSkill = '';
+    let studentSkills = [
+      { name: 'Python', type: 'Technical', prof: 'Expert' },
+      { name: 'PostgreSQL', type: 'Technical', prof: 'Advanced' },
+      { name: 'REST APIs', type: 'Technical', prof: 'Advanced' },
+      { name: 'Docker', type: 'Tool', prof: 'Intermediate' }
+    ];
+
+    function filterMasterSkills(q = '') {
+      const dd = document.getElementById('master-skill-dd');
+      const list = MASTER_SKILLS.filter(s => s.name.toLowerCase().includes(q.toLowerCase()));
+      dd.innerHTML = list.map(s => `<button type="button" onclick="pickMasterSkill('${s.name}')" class="w-full px-3 py-2 text-left text-xs hover:bg-canvas flex justify-between"><span>${s.name}</span><span class="text-muted font-mono">${s.type}</span></button>`).join('');
+      dd.classList.remove('hidden');
+    }
+
+    function pickMasterSkill(name) {
+      pickedMasterSkill = name;
+      document.getElementById('master-skill-search').value = name;
+      document.getElementById('master-skill-dd').classList.add('hidden');
+    }
+
+    function addSelectedSkill() {
+      const err = document.getElementById('err-skill-pick');
+      const match = MASTER_SKILLS.find(s => s.name === pickedMasterSkill);
+      if (!match) { err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      const prof = document.getElementById('skill-proficiency').value;
+      const existing = studentSkills.find(s => s.name === match.name);
+      if (existing) existing.prof = prof;
+      else studentSkills.push({ name: match.name, type: match.type, prof });
+      pickedMasterSkill = '';
+      document.getElementById('master-skill-search').value = '';
+      renderSkills();
+    }
+
+    function removeSkill(name) {
+      studentSkills = studentSkills.filter(s => s.name !== name);
+      renderSkills();
+    }
+
+    function renderSkills() {
+      document.getElementById('skill-count').textContent = studentSkills.length + ' skills';
+      document.getElementById('student-skills-grid').innerHTML = studentSkills.map(s => `
+        <div class="p-3 border border-whisper rounded-lg bg-canvas flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-ink">${s.name}</div>
+            <div class="text-[11px] font-mono text-muted">${s.type}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[11px] font-semibold text-terracotta bg-terracotta-subtle border border-terracotta/20 px-2 py-0.5 rounded">${s.prof}</span>
+            <button type="button" onclick="removeSkill('${s.name}')" class="text-muted hover:text-ink text-xs font-mono">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    renderSkills();
+
+    let courses = [
+      { code: 'CSAI 302', name: 'Database Systems', credits: 3, term: 'Spring 2026', grade: 'A', status: 'Completed' },
+      { code: 'CSAI 315', name: 'Software Engineering', credits: 3, term: 'Fall 2026', grade: '—', status: 'Enrolled' }
+    ];
+    function renderCourses() {
+      document.getElementById('courses-tbody').innerHTML = courses.map(c => `
+        <tr>
+          <td class="py-2.5 px-3 font-mono font-semibold text-ink">${c.code}</td>
+          <td class="py-2.5 px-3 text-ink">${c.name}</td>
+          <td class="py-2.5 px-3 font-mono text-muted">${c.credits}</td>
+          <td class="py-2.5 px-3 font-mono text-muted">${c.term}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-ink">${c.grade}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded font-mono ${c.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-zinc-100 text-zinc-700 border border-zinc-200'}">${c.status}</span></td>
+        </tr>
+      `).join('');
+    }
+    renderCourses();
+
+    function addCourse() {
+      const val = document.getElementById('course-picker').value;
+      const term = document.getElementById('course-term').value.trim();
+      const grade = document.getElementById('course-grade').value.trim() || '—';
+      const status = document.getElementById('course-status').value;
+      const err = document.getElementById('err-course-pick');
+      if (!val || !term) { err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      const [code, name, credits] = val.split('|');
+      courses.push({ code, name, credits, term, grade, status });
+      renderCourses();
+    }
+
+    document.getElementById('add-project-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const title = document.getElementById('proj-title').value.trim();
+      const desc = document.getElementById('proj-desc').value.trim();
+      const start = document.getElementById('proj-start').value || '2026-09-01';
+      const end = document.getElementById('proj-end').value || '2026-11-30';
+      document.getElementById('err-proj-title').classList.toggle('hidden', title.length > 0);
+      document.getElementById('err-proj-desc').classList.toggle('hidden', desc.length > 0);
+      if (!title || !desc) return;
+      const skills = Array.from(document.querySelectorAll('.proj-skill:checked')).map(el => el.value);
+      const card = document.createElement('div');
+      card.className = 'p-4 rounded-lg bg-canvas border border-whisper space-y-2';
+      card.innerHTML = `<div class="flex items-center justify-between gap-2"><h3 class="text-sm font-semibold text-ink">${title}</h3><span class="text-[11px] font-mono text-muted">${start} – ${end}</span></div><p class="text-xs text-muted leading-relaxed">${desc}</p><div class="flex flex-wrap gap-1.5 pt-1">${skills.map(s => `<span class="px-2 py-0.5 rounded-full bg-surface border border-whisper text-[11px] font-mono text-ink">${s}</span>`).join('')}</div>`;
+      document.getElementById('projects-list').prepend(card);
+      this.reset();
+      this.classList.add('hidden');
+    });
+
+    let goals = [
+      'Join a backend or fintech engineering internship in Cairo this summer.',
+      'Apply database systems coursework to production-scale APIs.'
+    ];
+    function renderGoals() {
+      const list = document.getElementById('goals-list');
+      const empty = document.getElementById('goals-empty');
+      if (goals.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      list.innerHTML = goals.map((g, idx) => `
+        <li class="p-3 rounded-lg bg-canvas border border-whisper flex items-start justify-between gap-2">
+          <span class="text-ink leading-relaxed">${g}</span>
+          <button type="button" onclick="goals.splice(${idx},1);renderGoals()" class="text-muted hover:text-red-600 font-mono text-xs shrink-0">Delete</button>
+        </li>
+      `).join('');
+    }
+    renderGoals();
+
+    function addGoal() {
+      const input = document.getElementById('goal-input');
+      const val = input.value.trim();
+      document.getElementById('err-goal').classList.toggle('hidden', val.length > 0);
+      if (!val) return;
+      goals.push(val);
+      input.value = '';
+      renderGoals();
+    }
+  </script>
+
+</body></html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Internships Directory — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="student_dashboard_clear_intuitive.html">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" placeholder="Search internships, companies..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='student_notifications.html'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="relative">
+        <button type="button" onclick="document.getElementById(&#39;dir-user-menu&#39;).classList.toggle(&#39;hidden&#39;)" class="flex items-center gap-2.5 text-left rounded-lg px-1.5 py-1 hover:bg-canvas transition-colors">
+          <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">NE</div>
+          <div class="hidden sm:flex flex-col text-left">
+            <span class="text-xs font-semibold text-ink leading-tight">Nourhan El-Masry</span>
+            <span class="text-[11px] text-muted leading-tight">Senior • Computer Science</span>
+          </div>
+          <span class="material-symbols-outlined text-[16px] text-muted">expand_more</span>
+        </button>
+        <div id="dir-user-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-whisper rounded-lg shadow-lg py-1 z-50 text-xs">
+          <a href="auth_change_password.html?role=student" class="flex items-center gap-2 px-3 py-2 text-ink hover:bg-canvas">
+            <span class="material-symbols-outlined text-[16px] text-muted">lock_reset</span>
+            <span>Change Password</span>
+          </a>
+          <div class="border-t border-whisper my-1"></div>
+          <a href="auth_log_in.html" class="flex items-center gap-2 px-3 py-2 text-red-600 hover:bg-canvas">
+            <span class="material-symbols-outlined text-[16px]">logout</span>
+            <span>Log Out</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar: Student Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto pb-12">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Student Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="student_dashboard_clear_intuitive.html">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="student_profile.html">
+          <span class="material-symbols-outlined text-[19px]">person</span>
+          <span>Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="internships_directory_interactive_filters.html">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>Internships</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="my_applications_editorial.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">send</span>
+            <span>My Applications</span>
+          </div>
+          <span class="font-mono text-xs text-muted bg-canvas border border-whisper px-1.5 py-0.5 rounded">4</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="student_notifications.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+          <span class="font-mono text-xs text-terracotta bg-terracotta/10 border border-terracotta/20 px-1.5 py-0.5 rounded">3</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="pl-60 pt-14">
+    <main class="max-w-[1280px] mx-auto px-8 py-8 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-whisper">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-ink">Internships Directory</h1>
+          <p class="text-sm text-muted mt-1">Open internships from approved Egyptian companies, matched to your skills.</p>
+        </div>
+        <div class="text-xs font-mono text-muted">Your skills: Python, PostgreSQL, REST APIs, Docker</div>
+      </div>
+
+      <!-- Exact Filters: Company, Field, Location, Duration, Deadline, Required skills -->
+      <section class="bg-surface border border-whisper rounded-xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <select id="f-company" onchange="renderJobs()" class="px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink">
+          <option value="All">Company: All</option>
+          <option value="Paymob">Paymob</option>
+          <option value="Fawry">Fawry</option>
+          <option value="Instabug">Instabug</option>
+          <option value="Thndr">Thndr</option>
+        </select>
+        <select id="f-field" onchange="renderJobs()" class="px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink">
+          <option value="All">Field: All</option>
+          <option value="Software Engineering">Software Engineering</option>
+          <option value="Data Science">Data Science</option>
+          <option value="Mobile Development">Mobile Development</option>
+        </select>
+        <select id="f-location" onchange="renderJobs()" class="px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink">
+          <option value="All">Location: All</option>
+          <option value="Smart Village, Giza">Smart Village, Giza</option>
+          <option value="Maadi, Cairo">Maadi, Cairo</option>
+          <option value="Zamalek, Cairo">Zamalek, Cairo</option>
+        </select>
+        <select id="f-duration" onchange="renderJobs()" class="px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink">
+          <option value="All">Duration: All</option>
+          <option value="2 months">2 months</option>
+          <option value="3 months">3 months</option>
+        </select>
+        <input id="f-deadline" type="date" onchange="renderJobs()" title="Deadline on or before" class="px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs font-mono text-ink">
+        <select id="f-skill" onchange="renderJobs()" class="px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink">
+          <option value="All">Required Skill: All</option>
+          <option value="Python">Python</option>
+          <option value="PostgreSQL">PostgreSQL</option>
+          <option value="TypeScript">TypeScript</option>
+          <option value="Docker">Docker</option>
+        </select>
+      </section>
+
+      <!-- Cards Grid -->
+      <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="jobs-empty" class="hidden bg-surface border border-whisper rounded-xl p-12 text-center flex-col items-center justify-center space-y-2">
+        <span class="material-symbols-outlined text-[28px] text-muted">work_off</span>
+        <h2 class="text-sm font-semibold text-ink">No internships match these filters</h2>
+        <p class="text-xs text-muted">Reset one or more filters above to see open positions.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Apply Modal with Optional CoverLetter -->
+  <div id="apply-modal" class="hidden fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-surface border border-whisper rounded-xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-start justify-between border-b border-whisper pb-3">
+        <div>
+          <div id="modal-company" class="text-xs font-mono text-muted"></div>
+          <h2 id="modal-role" class="text-base font-bold text-ink"></h2>
+        </div>
+        <button type="button" onclick="closeApplyModal()" class="text-muted hover:text-ink font-mono text-sm">×</button>
+      </div>
+      <div id="apply-success" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+        Application submitted with status: Submitted.
+      </div>
+      <form id="apply-form" class="space-y-4">
+        <div class="space-y-1">
+          <label for="cover-letter" class="block text-xs font-medium text-ink">CoverLetter (Optional)</label>
+          <textarea id="cover-letter" rows="4" placeholder="Write a short note to the hiring representative..." class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeApplyModal()" class="px-3.5 py-2 rounded-lg border border-whisper bg-surface text-xs font-semibold text-ink">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STUDENT_SKILLS = ['Python', 'PostgreSQL', 'REST APIs', 'Docker'];
+    const JOBS = [
+      {
+        initials: 'PM',
+        company: 'Paymob',
+        title: 'Backend Engineering Intern',
+        field: 'Software Engineering',
+        location: 'Smart Village, Giza',
+        workMode: 'Hybrid',
+        comp: '9,500 EGP/month',
+        duration: '3 months',
+        deadline: '2026-12-20',
+        status: 'Open',
+        skills: ['Python', 'PostgreSQL', 'REST APIs', 'Docker']
+      },
+      {
+        initials: 'FW',
+        company: 'Fawry',
+        title: 'Frontend Engineer Intern',
+        field: 'Software Engineering',
+        location: 'Smart Village, Giza',
+        workMode: 'On-site',
+        comp: '8,500 EGP/month',
+        duration: '3 months',
+        deadline: '2026-12-22',
+        status: 'Open',
+        skills: ['TypeScript', 'REST APIs', 'Git']
+      },
+      {
+        initials: 'PM',
+        company: 'Paymob',
+        title: 'Data Science & Risk Intern',
+        field: 'Data Science',
+        location: 'Maadi, Cairo',
+        workMode: 'On-site',
+        comp: '10,000 EGP/month',
+        duration: '3 months',
+        deadline: '2026-12-28',
+        status: 'Open',
+        skills: ['Python', 'PostgreSQL', 'SQL']
+      },
+      {
+        initials: 'IB',
+        company: 'Instabug',
+        title: 'SDK & Automation Intern',
+        field: 'Mobile Development',
+        location: 'Maadi, Cairo',
+        workMode: 'Remote',
+        comp: '9,000 EGP/month',
+        duration: '2 months',
+        deadline: '2026-12-18',
+        status: 'Open',
+        skills: ['Python', 'Docker', 'Git']
+      }
+    ];
+
+    function renderJobs() {
+      const co = document.getElementById('f-company').value;
+      const fi = document.getElementById('f-field').value;
+      const lo = document.getElementById('f-location').value;
+      const du = document.getElementById('f-duration').value;
+      const dl = document.getElementById('f-deadline').value;
+      const sk = document.getElementById('f-skill').value;
+
+      const list = JOBS.filter(j =>
+        (co === 'All' || j.company === co) &&
+        (fi === 'All' || j.field === fi) &&
+        (lo === 'All' || j.location === lo) &&
+        (du === 'All' || j.duration === du) &&
+        (!dl || j.deadline <= dl) &&
+        (sk === 'All' || j.skills.includes(sk))
+      );
+
+      const grid = document.getElementById('jobs-grid');
+      const empty = document.getElementById('jobs-empty');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        return;
+      }
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+
+      grid.innerHTML = list.map(j => {
+        const matched = j.skills.filter(s => STUDENT_SKILLS.includes(s));
+        const missing = j.skills.filter(s => !STUDENT_SKILLS.includes(s));
+        const pct = Math.round((matched.length / j.skills.length) * 100);
+        return `
+          <div class="bg-surface border border-whisper rounded-xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg bg-canvas border border-whisper flex items-center justify-center font-mono font-bold text-sm text-ink">${j.initials}</div>
+                  <div>
+                    <div class="text-xs font-medium text-muted">${j.company} • ${j.field}</div>
+                    <h2 class="text-base font-bold text-ink">${j.title}</h2>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-terracotta-subtle text-terracotta border border-terracotta/20 shrink-0">${pct}% Match</span>
+              </div>
+
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono text-muted">
+                <span>${j.location}</span>
+                <span>• ${j.workMode}</span>
+                <span>• ${j.comp}</span>
+                <span>• ${j.duration}</span>
+                <span>• Deadline ${j.deadline}</span>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${matched.map(s => `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ${s}</span>`).join('')}
+                ${missing.map(s => `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700 border border-red-200">× ${s} (Missing)</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-whisper flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${j.status}</span>
+              <button type="button" onclick="openApplyModal('${j.company}','${j.title}')" class="px-4 py-2 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold shadow-sm">
+                Apply
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    renderJobs();
+
+    function openApplyModal(company, title) {
+      document.getElementById('modal-company').textContent = company;
+      document.getElementById('modal-role').textContent = title;
+      document.getElementById('apply-success').classList.add('hidden');
+      document.getElementById('cover-letter').value = '';
+      document.getElementById('apply-modal').classList.remove('hidden');
+    }
+    function closeApplyModal() {
+      document.getElementById('apply-modal').classList.add('hidden');
+    }
+    document.getElementById('apply-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.getElementById('apply-success').classList.remove('hidden');
+    });
+  </script>
+
+</body></html>

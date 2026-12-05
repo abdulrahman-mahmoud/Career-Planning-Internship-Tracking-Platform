@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Create / Edit Posting — Recruiter Portal — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="recruiter_dashboard.html">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search postings, applicants..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='recruiter_notifications.html'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">KM</div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">Karim Mansour</span>
+          <span class="text-[11px] text-muted leading-tight">Paymob • Company Representative</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar: Recruiter Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Recruiter Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="recruiter_dashboard.html">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="recruiter_company_profile.html">
+          <span class="material-symbols-outlined text-[19px]">apartment</span>
+          <span>Company Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="recruiter_my_postings.html">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>My Postings</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="recruiter_posting_applicants.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">groups</span>
+            <span>Applicants</span>
+          </div>
+          <span class="font-mono text-xs text-muted bg-canvas border border-whisper px-1.5 py-0.5 rounded">19</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="recruiter_notifications.html">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+          <span class="font-mono text-xs text-terracotta bg-terracotta/10 border border-terracotta/20 px-1.5 py-0.5 rounded">3</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="pl-60 pt-14">
+    <main class="max-w-[960px] mx-auto px-8 py-8 space-y-6">
+      <!-- Contextual Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-whisper">
+        <div class="space-y-1">
+          <a href="recruiter_my_postings.html" class="text-xs font-medium text-muted hover:text-ink inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+            <span>Back to My Postings</span>
+          </a>
+          <h1 class="text-2xl font-bold tracking-tight text-ink">Create / Edit Posting</h1>
+        </div>
+      </div>
+
+      <form id="posting-form" class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-5" novalidate>
+        <div id="posting-success" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">check_circle</span>
+          <span>Internship posting saved.</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-title">PositionTitle</label>
+            <input id="p-title" type="text" value="Backend Engineering Intern" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            <p id="err-p-title" class="hidden text-[11px] text-red-600 font-medium">PositionTitle is required.</p>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-field">Field</label>
+            <input id="p-field" type="text" value="Software Engineering" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            <p id="err-p-field" class="hidden text-[11px] text-red-600 font-medium">Field is required.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-location">Location</label>
+            <input id="p-location" type="text" value="Smart Village, Giza" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            <p id="err-p-location" class="hidden text-[11px] text-red-600 font-medium">Location is required.</p>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-mode">WorkMode</label>
+            <select id="p-mode" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <option value="Hybrid" selected>Hybrid</option>
+              <option value="On-site">On-site</option>
+              <option value="Remote">Remote</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-comp">Compensation (EGP / month)</label>
+            <input id="p-comp" type="number" value="9500" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm font-mono text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            <p id="err-p-comp" class="hidden text-[11px] text-red-600 font-medium">Enter monthly compensation in EGP.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-duration">Duration</label>
+            <input id="p-duration" type="text" value="3 months" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            <p id="err-p-duration" class="hidden text-[11px] text-red-600 font-medium">Duration is required.</p>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-deadline">Deadline</label>
+            <input id="p-deadline" type="date" value="2026-12-20" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm font-mono text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            <p id="err-p-deadline" class="hidden text-[11px] text-red-600 font-medium">Deadline is required.</p>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-ink" for="p-desc">Description</label>
+          <textarea id="p-desc" rows="4" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">Work with Paymob&#39;s core payments API team to design, test, and maintain RESTful services and PostgreSQL queries for merchant onboarding.</textarea>
+          <p id="err-p-desc" class="hidden text-[11px] text-red-600 font-medium">Description is required.</p>
+        </div>
+
+        <!-- Searchable Multi-Select for REQUIRED SKILLS (never typed free text) -->
+        <div class="space-y-2 pt-2 border-t border-whisper">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-medium text-ink" for="skill-search">Required Skills (Select from reference list)</label>
+            <span id="selected-skill-count" class="text-[11px] font-mono text-muted">4 selected</span>
+          </div>
+
+          <!-- Selected Skill Chips -->
+          <div id="selected-skills" class="flex flex-wrap gap-2"></div>
+
+          <!-- Searchable Dropdown -->
+          <div class="relative">
+            <div class="flex items-center bg-canvas border border-whisper rounded-lg px-3 py-2 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta">
+              <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+              <input id="skill-search" type="text" placeholder="Search skills (e.g. Python, PostgreSQL, Docker)..." oninput="renderSkillOptions(this.value)" onfocus="document.getElementById(&#39;skill-dropdown&#39;).classList.remove(&#39;hidden&#39;)" class="w-full bg-transparent border-0 p-0 text-sm text-ink placeholder:text-muted focus:outline-none">
+            </div>
+            <div id="skill-dropdown" class="mt-1.5 bg-surface border border-whisper rounded-lg shadow-sm divide-y divide-whisper max-h-44 overflow-y-auto">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <p id="err-p-skills" class="hidden text-[11px] text-red-600 font-medium">Select at least one required skill from the list.</p>
+        </div>
+
+        <div class="pt-3 border-t border-whisper flex items-center justify-end gap-3">
+          <a href="recruiter_my_postings.html" class="px-4 py-2 rounded-lg border border-whisper bg-surface hover:bg-canvas text-xs font-semibold text-ink">Cancel</a>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold shadow-sm transition-colors">
+            Save Posting
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const ALL_SKILLS = [
+      { name: 'Python', type: 'Technical' },
+      { name: 'PostgreSQL', type: 'Technical' },
+      { name: 'REST APIs', type: 'Technical' },
+      { name: 'Docker', type: 'Technical' },
+      { name: 'TypeScript', type: 'Technical' },
+      { name: 'Git', type: 'Technical' },
+      { name: 'SQL', type: 'Technical' },
+      { name: 'System Design', type: 'Technical' }
+    ];
+    let selectedSkills = ['Python', 'PostgreSQL', 'REST APIs', 'Docker'];
+
+    function renderSelected() {
+      const container = document.getElementById('selected-skills');
+      document.getElementById('selected-skill-count').textContent = selectedSkills.length + ' selected';
+      container.innerHTML = selectedSkills.map(s => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-terracotta-subtle border border-terracotta/20 text-terracotta text-xs font-medium">
+          <span>${s}</span>
+          <button type="button" onclick="toggleSkill('${s}')" class="hover:text-ink font-mono text-xs" aria-label="Remove ${s}">×</button>
+        </span>
+      `).join('');
+    }
+
+    function renderSkillOptions(query = '') {
+      const q = query.toLowerCase().trim();
+      const list = ALL_SKILLS.filter(s => s.name.toLowerCase().includes(q));
+      const dd = document.getElementById('skill-dropdown');
+      if (list.length === 0) {
+        dd.innerHTML = '<div class="px-3 py-2.5 text-xs text-muted">No matching skills in reference list.</div>';
+        return;
+      }
+      dd.innerHTML = list.map(s => {
+        const active = selectedSkills.includes(s.name);
+        return `
+          <button type="button" onclick="toggleSkill('${s.name}')" class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between hover:bg-canvas transition-colors">
+            <span class="font-medium text-ink">${s.name} <span class="text-muted font-mono">(${s.type})</span></span>
+            <span class="font-mono text-[11px] ${active ? 'text-terracotta font-semibold' : 'text-muted'}">${active ? 'Selected' : 'Add'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleSkill(name) {
+      if (selectedSkills.includes(name)) selectedSkills = selectedSkills.filter(x => x !== name);
+      else selectedSkills.push(name);
+      renderSelected();
+      renderSkillOptions(document.getElementById('skill-search').value);
+    }
+
+    renderSelected();
+    renderSkillOptions();
+
+    document.getElementById('posting-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const checks = [
+        ['p-title', 'err-p-title', v => v.trim().length > 0],
+        ['p-field', 'err-p-field', v => v.trim().length > 0],
+        ['p-location', 'err-p-location', v => v.trim().length > 0],
+        ['p-comp', 'err-p-comp', v => v !== '' && Number(v) >= 0],
+        ['p-duration', 'err-p-duration', v => v.trim().length > 0],
+        ['p-deadline', 'err-p-deadline', v => v !== ''],
+        ['p-desc', 'err-p-desc', v => v.trim().length > 0]
+      ];
+      let valid = true;
+      checks.forEach(([id, errId, fn]) => {
+        const ok = fn(document.getElementById(id).value);
+        document.getElementById(errId).classList.toggle('hidden', ok);
+        if (!ok) valid = false;
+      });
+      const skillsOk = selectedSkills.length > 0;
+      document.getElementById('err-p-skills').classList.toggle('hidden', skillsOk);
+      if (!skillsOk) valid = false;
+
+      document.getElementById('posting-success').classList.toggle('hidden', !valid);
+    });
+  </script>
+
+
+</body></html>

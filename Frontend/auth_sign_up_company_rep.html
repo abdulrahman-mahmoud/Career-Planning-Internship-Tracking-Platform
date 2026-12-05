@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_blank" name="shell-type">
+  <title>CareerPath — Company Representative Sign Up</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            steel: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2",
+              border: "#F3D2CA"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-canvas min-h-[1024px] text-ink antialiased flex flex-col justify-between selection:bg-terracotta/10 selection:text-terracotta" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Minimal Brand Navigation Bar -->
+  <header class="w-full max-w-7xl mx-auto px-6 py-5 flex items-center justify-between border-b border-whisper">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded bg-terracotta text-white flex items-center justify-center font-bold text-sm tracking-tight shadow-sm">
+        CP
+      </div>
+      <div class="flex flex-col">
+        <span class="text-base font-semibold tracking-tight text-ink leading-tight">CareerPath</span>
+        <span class="text-[11px] font-mono uppercase tracking-wider text-steel">Internship Platform</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <a class="text-xs font-medium text-steel hover:text-ink transition-colors" href="auth_log_in.html">Log in</a>
+    </div>
+  </header>
+
+  <!-- Main Split Layout -->
+  <main class="w-full max-w-7xl mx-auto px-6 py-10 lg:py-12 flex-1 flex items-center justify-center">
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <!-- LEFT COLUMN -->
+      <div class="lg:col-span-6 flex flex-col justify-center space-y-8 pr-0 lg:pr-8 lg:pt-8">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-terracotta-subtle border border-terracotta-border text-terracotta text-xs font-mono font-medium">
+            <span class="material-symbols-outlined text-[14px]">school</span>
+            CAREER PLANNING &amp; INTERNSHIP TRACKING
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink leading-tight">
+            A clear workspace for university internships in Egypt.
+          </h1>
+          <p class="text-base text-steel leading-relaxed max-w-xl">
+            CareerPath connects students, company representatives, and university administrators in one structured portal.
+          </p>
+        </div>
+
+        <div class="space-y-4 pt-2 max-w-xl">
+          <div class="flex items-start gap-3.5">
+            <div class="w-8 h-8 rounded-lg bg-surface border border-whisper flex items-center justify-center text-terracotta flex-shrink-0 mt-0.5 shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">timeline</span>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-ink">Track applications</div>
+              <div class="text-xs text-steel leading-relaxed">Follow every submission from Submitted through Shortlisted, Interview, and Accepted with full status history.</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5">
+            <div class="w-8 h-8 rounded-lg bg-surface border border-whisper flex items-center justify-center text-terracotta flex-shrink-0 mt-0.5 shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">checklist</span>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-ink">Match skills</div>
+              <div class="text-xs text-steel leading-relaxed">See how your skills compare to each internship&#39;s required skills as a clear percentage before you apply.</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5">
+            <div class="w-8 h-8 rounded-lg bg-surface border border-whisper flex items-center justify-center text-terracotta flex-shrink-0 mt-0.5 shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">work</span>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-ink">Post internships</div>
+              <div class="text-xs text-steel leading-relaxed">Approved company representatives publish openings in EGP per month and review student applicants directly.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Company Representative Sign Up Form -->
+      <div class="lg:col-span-6 w-full max-w-lg mx-auto">
+        <div class="bg-surface border border-whisper rounded-xl p-6 sm:p-8 shadow-sm">
+          <div class="border-b border-whisper pb-4 mb-5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-terracotta font-semibold">Step 2 of 2 • Company Representative</span>
+              <a class="text-xs text-steel hover:text-ink inline-flex items-center gap-1" href="auth_sign_up_role.html">
+                <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+                <span>Change role</span>
+              </a>
+            </div>
+            <h2 class="text-xl font-bold tracking-tight text-ink">Company registration</h2>
+            <p class="text-xs text-steel mt-1">New companies require administrator approval before posting internships.</p>
+          </div>
+
+          <form id="company-signup-form" class="space-y-4" novalidate>
+            <!-- Name -->
+            <div class="space-y-1">
+              <label class="block text-xs font-medium text-ink" for="c-name">Name</label>
+              <input id="c-name" type="text" placeholder="Karim Mansour" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink placeholder:text-steel/70 focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <p id="err-c-name" class="hidden text-[11px] text-red-600 font-medium">Representative name is required.</p>
+            </div>
+
+            <!-- Email -->
+            <div class="space-y-1">
+              <label class="block text-xs font-medium text-ink" for="c-email">Email</label>
+              <input id="c-email" type="email" placeholder="karim.mansour@paymob.com" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink placeholder:text-steel/70 focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <p id="err-c-email" class="hidden text-[11px] text-red-600 font-medium">Enter a valid work email address.</p>
+            </div>
+
+            <!-- Password & Confirm Password -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label class="block text-xs font-medium text-ink" for="c-pwd">Password</label>
+                  <button type="button" id="toggle-c-pwd" class="text-[11px] text-steel hover:text-ink font-mono" onclick="togglePwd(&#39;c-pwd&#39;,&#39;toggle-c-pwd&#39;)">Show</button>
+                </div>
+                <input id="c-pwd" type="password" placeholder="Min. 8 characters" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink placeholder:text-steel/70 focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                <p id="err-c-pwd" class="hidden text-[11px] text-red-600 font-medium">Password must be at least 8 characters.</p>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label class="block text-xs font-medium text-ink" for="c-pwd-confirm">Confirm Password</label>
+                  <button type="button" id="toggle-c-pwd-c" class="text-[11px] text-steel hover:text-ink font-mono" onclick="togglePwd(&#39;c-pwd-confirm&#39;,&#39;toggle-c-pwd-c&#39;)">Show</button>
+                </div>
+                <input id="c-pwd-confirm" type="password" placeholder="Repeat password" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink placeholder:text-steel/70 focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                <p id="err-c-pwd-confirm" class="hidden text-[11px] text-red-600 font-medium">Passwords do not match.</p>
+              </div>
+            </div>
+
+            <!-- CompanyName & Industry -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-ink" for="c-company">CompanyName</label>
+                <input id="c-company" type="text" placeholder="Paymob" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink placeholder:text-steel/70 focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                <p id="err-c-company" class="hidden text-[11px] text-red-600 font-medium">Company name is required.</p>
+              </div>
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-ink" for="c-industry">Industry</label>
+                <input id="c-industry" type="text" placeholder="Fintech" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink placeholder:text-steel/70 focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                <p id="err-c-industry" class="hidden text-[11px] text-red-600 font-medium">Industry is required.</p>
+              </div>
+            </div>
+
+            <!-- Website -->
+            <div class="space-y-1">
+              <label class="block text-xs font-medium text-ink" for="c-website">Website</label>
+              <input id="c-website" type="url" placeholder="https://paymob.com" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm font-mono text-ink placeholder:text-steel/70 focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <p id="err-c-website" class="hidden text-[11px] text-red-600 font-medium">Enter a valid URL starting with https:// or http://.</p>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-sm font-semibold tracking-wide shadow-sm transition-all duration-150 flex items-center justify-center gap-2 active:scale-[0.99]">
+                <span>Submit for Approval</span>
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="mt-4 bg-surface border border-whisper rounded-xl p-4 text-center text-xs text-steel shadow-sm">
+          <span>Already have an account?</span>
+          <a class="text-terracotta font-semibold hover:underline ml-1" href="auth_log_in.html">Log in</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full border-t border-whisper bg-surface py-5 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-steel">
+      <div class="flex items-center gap-2">
+        <span class="font-mono">© 2026 CareerPath</span>
+        <span>•</span>
+        <span>Career Planning &amp; Internship Tracking</span>
+      </div>
+      <div class="flex items-center gap-1 text-ink font-mono text-[11px]">
+        <span class="material-symbols-outlined text-[14px] text-steel">language</span>
+        <span>EN</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function togglePwd(id, btnId) {
+      const el = document.getElementById(id);
+      const btn = document.getElementById(btnId);
+      if (el.type === 'password') { el.type = 'text'; btn.textContent = 'Hide'; }
+      else { el.type = 'password'; btn.textContent = 'Show'; }
+    }
+
+    document.getElementById('company-signup-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const checks = [
+        ['c-name', 'err-c-name', v => v.trim().length > 0],
+        ['c-email', 'err-c-email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())],
+        ['c-pwd', 'err-c-pwd', v => v.length >= 8],
+        ['c-pwd-confirm', 'err-c-pwd-confirm', v => v.length > 0 && v === document.getElementById('c-pwd').value],
+        ['c-company', 'err-c-company', v => v.trim().length > 0],
+        ['c-industry', 'err-c-industry', v => v.trim().length > 0],
+        ['c-website', 'err-c-website', v => /^https?:\/\/.+\..+/.test(v.trim())]
+      ];
+      let valid = true;
+      checks.forEach(([id, errId, fn]) => {
+        const val = document.getElementById(id).value;
+        const ok = fn(val);
+        document.getElementById(errId).classList.toggle('hidden', ok);
+        if (!ok) valid = false;
+      });
+      if (valid) {
+        window.location.href = 'auth_pending_approval.html';
+      }
+    });
+  </script>
+
+
+</body></html>
