@@ -245,6 +245,7 @@ public class RecruiterPostingApplicantsModel : PageModel
 
     public int? InternshipId { get; private set; }
     public dynamic Internship = null!;
+    public string? SearchTerm { get; set; }
     public List<dynamic> Applications = new();
 
     public RecruiterPostingApplicantsModel(CareerPathDb db)
@@ -255,10 +256,11 @@ public class RecruiterPostingApplicantsModel : PageModel
     public void OnGet()
     {
         InternshipId = int.TryParse(Request.Query["internshipId"].ToString(), out var id) ? id : null;
+        SearchTerm = Request.Query["search"].ToString();
         if (InternshipId.HasValue)
         {
             Internship = _db.GetInternshipById(InternshipId.Value);
-            Applications = _db.GetApplicationsForInternship(InternshipId.Value);
+            Applications = _db.GetApplicationsForInternship(InternshipId.Value, SearchTerm);
         }
     }
 
@@ -308,6 +310,7 @@ public class AdminAccountsModel : PageModel
     private readonly CareerPathDb _db;
 
     public List<dynamic> Users = new();
+    public string? SearchTerm { get; set; }
 
     public AdminAccountsModel(CareerPathDb db)
     {
@@ -316,7 +319,8 @@ public class AdminAccountsModel : PageModel
 
     public void OnGet()
     {
-        Users = _db.GetUsers();
+        SearchTerm = Request.Query["search"].ToString();
+        Users = _db.GetUsers(SearchTerm);
     }
 
     public IActionResult OnPostSetAccountStatus(int userId, string status)
@@ -503,12 +507,15 @@ public class RecruiterMyPostingsModel : PageModel
 
     public RecruiterMyPostingsModel(CareerPathDb db) { _db = db; }
 
+    public string? SearchTerm { get; set; }
+
     public void OnGet()
     {
+        SearchTerm = Request.Query["search"].ToString();
         int? companyId = _db.GetCompanyIdForUser(PageHelpers.GetUserId(this));
         if (companyId.HasValue)
         {
-            Internships = _db.GetInternshipsForCompany(companyId.Value);
+            Internships = _db.GetInternshipsForCompany(companyId.Value, SearchTerm);
         }
     }
 }
@@ -541,6 +548,23 @@ public class RecruiterCompanyProfileModel : PageModel
             Reps = _db.GetCompanyReps().Where(r => (int)r.companyid == companyId.Value).ToList();
         }
     }
+
+    public string? Error { get; set; }
+
+    public IActionResult OnPostUpdate(string companyName, string industry, string? website)
+    {
+        int? companyId = _db.GetCompanyIdForUser(PageHelpers.GetUserId(this));
+        if (!companyId.HasValue) return RedirectToPage("/Recruiter/Dashboard");
+        if (string.IsNullOrWhiteSpace(companyName) || string.IsNullOrWhiteSpace(industry))
+        {
+            Error = "Company name and industry are required.";
+            OnGet();
+            return Page();
+        }
+        _db.UpdateCompanyProfile(companyId.Value, companyName.Trim(), industry.Trim(),
+            string.IsNullOrWhiteSpace(website) ? null : website.Trim());
+        return RedirectToPage("/Recruiter/CompanyProfile");
+    }
 }
 
 // ---------- Admin extras ----------
@@ -559,17 +583,10 @@ public class AdminAnnouncementsModel : PageModel
         Notifications = _db.GetAllNotifications();
     }
 
-    public IActionResult OnPostSend(string message)
-    {
-        if (!string.IsNullOrWhiteSpace(message))
-        {
-            foreach (var u in _db.GetUsers())
-            {
-                _db.InsertNotification((int)u.userid, message.Trim(), null);
-            }
-        }
-        return RedirectToPage("/Admin/Announcements");
-    }
+    // NOTE: broadcast announcements cannot be sent under the submitted schema:
+    // AppNotification.historyid is a non-nullable FK to ApplicationStatusHistory,
+    // so a platform-wide announcement has no legitimate history row to reference.
+    // The Announcements page therefore lists existing (history-linked) notifications only.
 }
 
 [Authorize(Roles = "Admin")]
@@ -601,6 +618,15 @@ public class AdminSkillsModel : PageModel
     public IActionResult OnPostDelete(int skillId)
     {
         _db.DeleteSkill(skillId);
+        return RedirectToPage("/Admin/Skills");
+    }
+
+    public IActionResult OnPostEdit(int skillId, string skillName, string skillType)
+    {
+        if (skillId > 0 && !string.IsNullOrWhiteSpace(skillName))
+        {
+            _db.UpdateSkill(skillId, skillName.Trim(), string.IsNullOrWhiteSpace(skillType) ? "Technical" : skillType.Trim());
+        }
         return RedirectToPage("/Admin/Skills");
     }
 }
@@ -636,6 +662,15 @@ public class AdminCoursesModel : PageModel
         _db.DeleteCourse(courseId);
         return RedirectToPage("/Admin/Courses");
     }
+
+    public IActionResult OnPostEdit(int courseId, string courseName)
+    {
+        if (courseId > 0 && !string.IsNullOrWhiteSpace(courseName))
+        {
+            _db.UpdateCourse(courseId, courseName.Trim());
+        }
+        return RedirectToPage("/Admin/Courses");
+    }
 }
 
 [Authorize(Roles = "Admin")]
@@ -644,6 +679,7 @@ public class AdminPostingsModel : PageModel
     private readonly CareerPathDb _db;
 
     public List<dynamic> Internships = new();
+    public string? SearchTerm { get; set; }
 
     public AdminPostingsModel(CareerPathDb db)
     {
@@ -652,7 +688,8 @@ public class AdminPostingsModel : PageModel
 
     public void OnGet()
     {
-        Internships = _db.GetInternships();
+        SearchTerm = Request.Query["search"].ToString();
+        Internships = _db.GetInternships(SearchTerm);
     }
 
     public IActionResult OnPostSetStatus(int internshipId, string status)
@@ -724,6 +761,7 @@ public class InternshipsDirectoryModel : PageModel
     public string? Field { get; set; }
     public string? Location { get; set; }
     public string? Duration { get; set; }
+    public string? SearchTerm { get; set; }
     public string? Error { get; set; }
     public List<dynamic> Internships = new();
     public List<dynamic> RequiredSkills = new();
@@ -739,7 +777,8 @@ public class InternshipsDirectoryModel : PageModel
         Field = Request.Query["field"].ToString();
         Location = Request.Query["location"].ToString();
         Duration = Request.Query["duration"].ToString();
-        Internships = _db.GetInternshipsFiltered(Field, Location, Duration);
+        SearchTerm = Request.Query["search"].ToString();
+        Internships = _db.GetInternshipsFiltered(Field, Location, Duration, SearchTerm);
         RequiredSkills = _db.GetInternshipSkills();
         int uid = PageHelpers.GetUserId(this);
         if (uid > 0 && User.IsInRole("Student"))
@@ -1010,6 +1049,11 @@ public class AdminApplicationsModel : PageModel
 {
     private readonly CareerPathDb _db;
     public List<dynamic> Applications = new();
+    public string? SearchTerm { get; set; }
     public AdminApplicationsModel(CareerPathDb db) { _db = db; }
-    public void OnGet() { Applications = _db.GetAllApplications(); }
+    public void OnGet()
+    {
+        SearchTerm = Request.Query["search"].ToString();
+        Applications = _db.GetAllApplications(SearchTerm);
+    }
 }

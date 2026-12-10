@@ -29,9 +29,17 @@ public class CareerPathDb
 
     // ---------- Auth ----------
 
-    public List<dynamic> GetUsers()
+    public List<dynamic> GetUsers(string? searchTerm = null)
     {
-        return Query("SELECT userid, name, email, password, role, accountstatus FROM Users ORDER BY userid");
+        var sql = "SELECT userid, name, email, password, role, accountstatus FROM Users WHERE 1=1";
+        var parameters = new Dictionary<string, object?>();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            sql += " AND (name LIKE ('%' + @search + '%') OR email LIKE ('%' + @search + '%') OR role LIKE ('%' + @search + '%'))";
+            parameters["@search"] = searchTerm.Trim();
+        }
+        sql += " ORDER BY userid";
+        return Query(sql, parameters);
     }
 
     public dynamic GetUserByEmail(string email)
@@ -75,7 +83,12 @@ public class CareerPathDb
 
     public List<dynamic> GetApplicationsForStudent(int studentId)
     {
-        return Query("SELECT applicationid, studentid, internshipid, submitted_at, cover_letter, current_status FROM Application WHERE studentid = @studentid ORDER BY applicationid", new { studentid = studentId });
+        return Query(@"SELECT a.applicationid, a.studentid, a.internshipid, a.submitted_at, a.cover_letter, a.current_status,
+            i.position_title, c.company_name
+            FROM Application a
+            JOIN Internship i ON i.internshipid = a.internshipid
+            JOIN Company c ON c.companyid = i.companyid
+            WHERE a.studentid = @studentid ORDER BY a.applicationid", new { studentid = studentId });
     }
 
     public List<dynamic> GetApplicationStatuses()
@@ -85,7 +98,7 @@ public class CareerPathDb
 
     public List<dynamic> GetNotifications(int userId)
     {
-        return Query("SELECT notificationid, userid, messagetext, send_date_time FROM AppNotification WHERE userid = @userid ORDER BY notificationid", new { userid = userId });
+        return Query("SELECT notificationid, userid, messagetext, send_date_time FROM AppNotification WHERE userid = @userid ORDER BY send_date_time DESC, notificationid DESC", new { userid = userId });
     }
 
     // ---------- Company / Recruiter ----------
@@ -97,17 +110,47 @@ public class CareerPathDb
 
     public List<dynamic> GetCompanyReps()
     {
-        return Query("SELECT cr.repid, cr.companyid, cr.userid FROM CompanyRepresentative cr ORDER BY cr.repid");
+        return Query(@"SELECT cr.repid, cr.companyid, cr.userid, u.name, u.email, c.company_name
+            FROM CompanyRepresentative cr
+            JOIN Users u ON u.userid = cr.userid
+            JOIN Company c ON c.companyid = cr.companyid
+            ORDER BY cr.repid");
     }
 
-    public List<dynamic> GetInternships()
+    public void UpdateCompanyProfile(int companyId, string companyName, string industry, string? website)
     {
-        return Query("SELECT i.internshipid, i.position_title, i.field, i.locations, i.deadline, i.status, i.description, i.duration, c.company_name FROM Internship i JOIN Company c ON c.companyid = i.companyid ORDER BY i.internshipid");
+        Execute("UPDATE Company SET company_name = @company_name, industry = @industry, website = @website WHERE companyid = @companyid",
+            new { company_name = companyName, industry, website, companyid = companyId });
     }
 
-    public List<dynamic> GetInternshipsFiltered(string? field, string? location, string? duration)
+    public void UpdateSkill(int skillId, string skillName, string skillType)
+    {
+        Execute("UPDATE Skill SET skill_name = @skill_name, skill_type = @skill_type WHERE skillid = @skillid",
+            new { skill_name = skillName, skill_type = skillType, skillid = skillId });
+    }
+
+    public void UpdateCourse(int courseId, string courseName)
+    {
+        Execute("UPDATE Course SET course_name = @course_name WHERE courseid = @courseid",
+            new { course_name = courseName, courseid = courseId });
+    }
+
+    public List<dynamic> GetInternships(string? searchTerm = null)
     {
         var sql = "SELECT i.internshipid, i.position_title, i.field, i.locations, i.deadline, i.status, i.description, i.duration, c.company_name FROM Internship i JOIN Company c ON c.companyid = i.companyid WHERE 1=1";
+        var parameters = new Dictionary<string, object?>();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            sql += " AND (i.position_title LIKE ('%' + @search + '%') OR c.company_name LIKE ('%' + @search + '%') OR i.field LIKE ('%' + @search + '%') OR i.locations LIKE ('%' + @search + '%'))";
+            parameters["@search"] = searchTerm.Trim();
+        }
+        sql += " ORDER BY i.internshipid";
+        return Query(sql, parameters);
+    }
+
+    public List<dynamic> GetInternshipsFiltered(string? field, string? location, string? duration, string? searchTerm = null)
+    {
+        var sql = "SELECT i.internshipid, i.position_title, i.field, i.locations, i.deadline, i.status, i.description, i.duration, c.company_name FROM Internship i JOIN Company c ON c.companyid = i.companyid WHERE i.status = 'Open'";
         var parameters = new Dictionary<string, object?>();
         if (!string.IsNullOrWhiteSpace(field))
         {
@@ -119,10 +162,15 @@ public class CareerPathDb
             sql += " AND i.locations LIKE ('%' + @location + '%')";
             parameters["@location"] = location;
         }
-        if (!string.IsNullOrWhiteSpace(duration))
+        if (!string.IsNullOrWhiteSpace(duration) && int.TryParse(duration, out var durationValue))
         {
             sql += " AND i.duration = @duration";
-            parameters["@duration"] = int.Parse(duration);
+            parameters["@duration"] = durationValue;
+        }
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            sql += " AND (i.position_title LIKE ('%' + @search + '%') OR c.company_name LIKE ('%' + @search + '%') OR i.field LIKE ('%' + @search + '%') OR i.locations LIKE ('%' + @search + '%'))";
+            parameters["@search"] = searchTerm.Trim();
         }
         sql += " ORDER BY i.internshipid";
         return Query(sql, parameters);
@@ -133,9 +181,22 @@ public class CareerPathDb
         return Query("SELECT r.internshipid, sk.skill_name FROM Requires r JOIN Skill sk ON sk.skillid = r.skillid ORDER BY r.internshipid, sk.skill_name");
     }
 
-    public List<dynamic> GetApplicationsForInternship(int internshipId)
+    public List<dynamic> GetApplicationsForInternship(int internshipId, string? searchTerm = null)
     {
-        return Query("SELECT applicationid, studentid, internshipid, submitted_at, cover_letter, current_status FROM Application WHERE internshipid = @internshipid ORDER BY applicationid", new { internshipid = internshipId });
+        var sql = @"SELECT a.applicationid, a.studentid, a.internshipid, a.submitted_at, a.cover_letter, a.current_status,
+            u.name AS student_name, u.email AS student_email, s.major, s.gpa, s.study_year, s.university
+            FROM Application a
+            JOIN Student s ON s.studentid = a.studentid
+            JOIN Users u ON u.userid = s.userid
+            WHERE a.internshipid = @internshipid";
+        var parameters = new Dictionary<string, object?> { ["@internshipid"] = internshipId };
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            sql += " AND (u.name LIKE ('%' + @search + '%') OR u.email LIKE ('%' + @search + '%') OR s.major LIKE ('%' + @search + '%'))";
+            parameters["@search"] = searchTerm.Trim();
+        }
+        sql += " ORDER BY a.applicationid";
+        return Query(sql, parameters);
     }
 
     // ---------- Admin reports ----------
@@ -173,9 +234,17 @@ public class CareerPathDb
         return id > 0 ? id : null;
     }
 
-    public List<dynamic> GetInternshipsForCompany(int companyId)
+    public List<dynamic> GetInternshipsForCompany(int companyId, string? searchTerm = null)
     {
-        return Query("SELECT i.internshipid, i.position_title, i.field, i.locations, i.deadline, i.status, i.description, i.duration, c.company_name FROM Internship i JOIN Company c ON c.companyid = i.companyid WHERE i.companyid = @companyid ORDER BY i.internshipid", new { companyid = companyId });
+        var sql = "SELECT i.internshipid, i.position_title, i.field, i.locations, i.deadline, i.status, i.description, i.duration, c.company_name FROM Internship i JOIN Company c ON c.companyid = i.companyid WHERE i.companyid = @companyid";
+        var parameters = new Dictionary<string, object?> { ["@companyid"] = companyId };
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            sql += " AND (i.position_title LIKE ('%' + @search + '%') OR i.field LIKE ('%' + @search + '%') OR i.locations LIKE ('%' + @search + '%'))";
+            parameters["@search"] = searchTerm.Trim();
+        }
+        sql += " ORDER BY i.internshipid";
+        return Query(sql, parameters);
     }
 
     // ---------- Registration ----------
@@ -354,16 +423,24 @@ public class CareerPathDb
         return rows.Count > 0 ? rows[0] : null!;
     }
 
-    public List<dynamic> GetAllApplications()
+    public List<dynamic> GetAllApplications(string? searchTerm = null)
     {
-        return Query(@"SELECT a.applicationid, a.studentid, a.internshipid, a.submitted_at, a.current_status,
-            i.position_title, c.company_name, u.name AS student_name
+        var sql = @"SELECT a.applicationid, a.studentid, a.internshipid, a.submitted_at, a.current_status,
+            i.position_title, c.company_name, u.name AS student_name, u.email AS student_email
             FROM Application a
             JOIN Internship i ON i.internshipid = a.internshipid
             JOIN Company c ON c.companyid = i.companyid
             JOIN Student s ON s.studentid = a.studentid
             JOIN Users u ON u.userid = s.userid
-            ORDER BY a.applicationid");
+            WHERE 1=1";
+        var parameters = new Dictionary<string, object?>();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            sql += " AND (u.name LIKE ('%' + @search + '%') OR u.email LIKE ('%' + @search + '%') OR i.position_title LIKE ('%' + @search + '%') OR c.company_name LIKE ('%' + @search + '%') OR a.current_status LIKE ('%' + @search + '%'))";
+            parameters["@search"] = searchTerm.Trim();
+        }
+        sql += " ORDER BY a.applicationid";
+        return Query(sql, parameters);
     }
 
     public void UpdateCompanyApproval(int companyId, string status)
