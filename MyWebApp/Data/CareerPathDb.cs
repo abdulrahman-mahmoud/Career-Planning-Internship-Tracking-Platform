@@ -98,7 +98,7 @@ public class CareerPathDb
 
     public List<dynamic> GetNotifications(int userId)
     {
-        return Query("SELECT notificationid, userid, messagetext, send_date_time FROM AppNotification WHERE userid = @userid ORDER BY send_date_time DESC, notificationid DESC", new { userid = userId });
+        return Query("SELECT notificationid, userid, messagetext, send_date_time FROM AppNotification WHERE userid = @userid AND historyid IS NOT NULL ORDER BY send_date_time DESC, notificationid DESC", new { userid = userId });
     }
 
     // ---------- Company / Recruiter ----------
@@ -501,5 +501,39 @@ public class CareerPathDb
     {
         ExecuteScalarInt("INSERT INTO CareerGoal (studentid, goal_description) VALUES (@studentid, @goal_description); SELECT CAST(scope_identity() AS int)",
             new { studentid = studentId, goal_description = goalDescription });
+    }
+
+    // ---------- Broadcast announcements (AppNotification rows with historyid IS NULL) ----------
+
+    public List<dynamic> GetBroadcastNotifications()
+    {
+        return Query("SELECT n.notificationid, n.userid, n.messagetext, n.send_date_time, u.role FROM AppNotification n JOIN Users u ON u.userid = n.userid WHERE n.historyid IS NULL ORDER BY n.send_date_time DESC, n.notificationid DESC");
+    }
+
+    public List<dynamic> GetBroadcastRecipientIds(string audience)
+    {
+        if (audience == "Students")
+        {
+            return Query("SELECT userid FROM Users WHERE role = 'Student' ORDER BY userid");
+        }
+        if (audience == "Recruiters")
+        {
+            return Query("SELECT userid FROM Users WHERE role = 'CompanyRep' ORDER BY userid");
+        }
+        return Query("SELECT userid FROM Users WHERE role IN ('Student', 'CompanyRep') ORDER BY userid");
+    }
+
+    public void InsertBroadcastNotification(int userId, string message, DateTime sendDateTime)
+    {
+        Execute("INSERT INTO AppNotification (historyid, userid, messagetext, send_date_time) VALUES (NULL, @userid, @message, @send_date_time)",
+            new { userid = userId, message, send_date_time = sendDateTime });
+    }
+
+    public int DeleteBroadcastGroup(string message, DateTime sendDateTime)
+    {
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+        return connection.Execute("DELETE FROM AppNotification WHERE historyid IS NULL AND messagetext = @message AND send_date_time = @send_date_time",
+            new { message, send_date_time = sendDateTime });
     }
 }

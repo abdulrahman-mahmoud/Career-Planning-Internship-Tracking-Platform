@@ -145,7 +145,7 @@ create table ApplicationStatusHistory (
 create table AppNotification (
 	notificationid int identity(1, 1) primary key,
 
-	historyid int not null,
+	historyid int, -- nullable: null for admin broadcast announcements (no status-history row)
 	foreign key (historyid) references ApplicationStatusHistory(historyid),
 
 	userid int not null,

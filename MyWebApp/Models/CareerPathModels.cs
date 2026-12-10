@@ -606,9 +606,9 @@ public class AdminAnnouncementsModel : PageModel
             Error = "Title is required (max 150 characters).";
             return false;
         }
-        if (string.IsNullOrWhiteSpace(message) || message.Trim().Length > 2000)
+        if (string.IsNullOrWhiteSpace(message) || message.Trim().Length > 800)
         {
-            Error = "Message is required (max 2000 characters).";
+            Error = "Message is required (max 800 characters).";
             return false;
         }
         if (!AnnouncementService.Audiences.Contains(audience))

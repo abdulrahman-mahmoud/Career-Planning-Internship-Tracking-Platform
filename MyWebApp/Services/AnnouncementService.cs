@@ -1,11 +1,12 @@
-using System.Text.Json;
-using System.Threading;
+using System.Text;
+using CareerPath.Data;
 
 namespace CareerPath.Services;
 
 /// <summary>
 /// A broadcast announcement created by an administrator.
-/// Stored in Data/announcements.json (not in SQL Server — see README).
+/// Stored in SQL Server as AppNotification rows with historyid IS NULL
+/// (one row per recipient), grouped by message + send_date_time.
 /// </summary>
 public class Announcement
 {
@@ -20,61 +21,78 @@ public class Announcement
 }
 
 /// <summary>
-/// JSON-file backed announcement store. Registered as a singleton so all
-/// reads/writes go through one semaphore and cannot corrupt the file.
-/// Storage path is fixed to &lt;content-root&gt;/Data/announcements.json —
-/// deploy on persistent storage (see README) or announcements are lost
-/// when an ephemeral filesystem is reset.
+/// Database-backed announcement store, replacing the former JSON-file store.
+/// A broadcast is written as one AppNotification row per recipient
+/// (historyid IS NULL, messagetext = "Title\n\nMessage"); rows sharing the
+/// same message and send_date_time form one announcement for edit/delete.
 /// </summary>
 public class AnnouncementService
 {
     public static readonly string[] Audiences = { "Everyone", "Students", "Recruiters" };
 
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private readonly CareerPathDb _db;
 
-    private readonly string _filePath;
-    private readonly ILogger<AnnouncementService> _logger;
-    private readonly SemaphoreSlim _gate = new(1, 1);
-
-    public AnnouncementService(IHostEnvironment environment, ILogger<AnnouncementService> logger)
+    public AnnouncementService(CareerPathDb db)
     {
-        _logger = logger;
-        _filePath = Path.Combine(environment.ContentRootPath, "Data", "announcements.json");
+        _db = db;
     }
 
-    private async Task<List<Announcement>> ReadUnlockedAsync()
+    private static string Encode(string title, string message) => title.Trim() + "\n\n" + message.Trim();
+
+    private static (string Title, string Message) Decode(string text)
     {
-        if (!File.Exists(_filePath)) return new List<Announcement>();
-        var json = await File.ReadAllTextAsync(_filePath);
-        if (string.IsNullOrWhiteSpace(json)) return new List<Announcement>();
-        try
-        {
-            return JsonSerializer.Deserialize<List<Announcement>>(json, JsonOptions) ?? new List<Announcement>();
-        }
-        catch (JsonException ex)
-        {
-            _logger.LogWarning(ex, "Announcements file is unreadable; treating it as empty.");
-            return new List<Announcement>();
-        }
+        var idx = text.IndexOf("\n\n", StringComparison.Ordinal);
+        return idx < 0 ? ("", text) : (text[..idx], text[(idx + 2)..]);
     }
 
-    private async Task WriteUnlockedAsync(List<Announcement> announcements)
+    private static string MakeId(DateTime sent, string message) =>
+        Convert.ToBase64String(Encoding.UTF8.GetBytes(sent.ToString("o") + "|" + message));
+
+    private static (DateTime Sent, string Message) ParseId(string id)
     {
-        var directory = Path.GetDirectoryName(_filePath);
-        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-        var json = JsonSerializer.Serialize(announcements, JsonOptions);
-        await File.WriteAllTextAsync(_filePath, json);
+        var raw = Encoding.UTF8.GetString(Convert.FromBase64String(id));
+        var idx = raw.IndexOf('|');
+        return (DateTime.Parse(raw[..idx]), raw[(idx + 1)..]);
     }
 
-    public async Task<List<Announcement>> GetAllAsync()
+    public Task<List<Announcement>> GetAllAsync()
     {
-        await _gate.WaitAsync();
-        try
+        var groups = new Dictionary<string, (DateTime Sent, string Message, HashSet<string> Roles)>();
+        var order = new List<string>();
+        foreach (var row in _db.GetBroadcastNotifications())
         {
-            var all = await ReadUnlockedAsync();
-            return all.OrderByDescending(a => a.CreatedAt).ToList();
+            string message = (string)row.messagetext;
+            var sent = (DateTime)row.send_date_time;
+            var key = sent.Ticks + "|" + message;
+            if (!groups.TryGetValue(key, out var g))
+            {
+                g = (sent, message, new HashSet<string>());
+                groups[key] = g;
+                order.Add(key);
+            }
+            g.Roles.Add((string)row.role);
         }
-        finally { _gate.Release(); }
+
+        var result = new List<Announcement>();
+        foreach (var key in order)
+        {
+            var (sent, message, roles) = groups[key];
+            var (title, body) = Decode(message);
+            string audience = roles.Contains("Student") && roles.Contains("CompanyRep") ? "Everyone"
+                : roles.Contains("Student") ? "Students"
+                : roles.Contains("CompanyRep") ? "Recruiters" : "Everyone";
+            result.Add(new Announcement
+            {
+                Id = MakeId(sent, message),
+                Title = title,
+                Message = body,
+                Audience = audience,
+                CreatedAt = new DateTimeOffset(sent),
+                AuthorId = 0,
+                AuthorName = ""
+            });
+        }
+        return Task.FromResult(result.OrderByDescending(a => a.CreatedAt).ToList());
     }
 
     /// <summary>Announcements visible to a role: Everyone plus the role's own audience.</summary>
@@ -85,57 +103,53 @@ public class AnnouncementService
         return all.Where(a => a.Audience == "Everyone" || a.Audience == ownAudience).ToList();
     }
 
-    public async Task<Announcement> CreateAsync(string title, string message, string audience, int authorId, string authorName)
+    public Task<Announcement> CreateAsync(string title, string message, string audience, int authorId, string authorName)
     {
-        var announcement = new Announcement
+        audience = Audiences.Contains(audience) ? audience : "Everyone";
+        var sent = DateTime.Now;
+        var text = Encode(title, message);
+        foreach (var recipient in _db.GetBroadcastRecipientIds(audience))
         {
-            Id = Guid.NewGuid().ToString("N"),
+            _db.InsertBroadcastNotification((int)recipient.userid, text, sent);
+        }
+        return Task.FromResult(new Announcement
+        {
+            Id = MakeId(sent, text),
             Title = title.Trim(),
             Message = message.Trim(),
-            Audience = Audiences.Contains(audience) ? audience : "Everyone",
-            CreatedAt = DateTimeOffset.UtcNow,
+            Audience = audience,
+            CreatedAt = new DateTimeOffset(sent),
             AuthorId = authorId,
             AuthorName = authorName ?? ""
-        };
-        await _gate.WaitAsync();
-        try
-        {
-            var all = await ReadUnlockedAsync();
-            all.Add(announcement);
-            await WriteUnlockedAsync(all);
-            return announcement;
-        }
-        finally { _gate.Release(); }
+        });
     }
 
-    public async Task<bool> UpdateAsync(string id, string title, string message, string audience)
+    public Task<bool> UpdateAsync(string id, string title, string message, string audience)
     {
-        await _gate.WaitAsync();
-        try
+        DateTime sent;
+        string oldMessage;
+        try { (sent, oldMessage) = ParseId(id); }
+        catch { return Task.FromResult(false); }
+
+        audience = Audiences.Contains(audience) ? audience : "Everyone";
+        var removed = _db.DeleteBroadcastGroup(oldMessage, sent);
+        if (removed == 0) return Task.FromResult(false);
+
+        var text = Encode(title, message);
+        foreach (var recipient in _db.GetBroadcastRecipientIds(audience))
         {
-            var all = await ReadUnlockedAsync();
-            var existing = all.FirstOrDefault(a => a.Id == id);
-            if (existing == null) return false;
-            existing.Title = title.Trim();
-            existing.Message = message.Trim();
-            existing.Audience = Audiences.Contains(audience) ? audience : "Everyone";
-            await WriteUnlockedAsync(all);
-            return true;
+            _db.InsertBroadcastNotification((int)recipient.userid, text, sent);
         }
-        finally { _gate.Release(); }
+        return Task.FromResult(true);
     }
 
-    public async Task<bool> DeleteAsync(string id)
+    public Task<bool> DeleteAsync(string id)
     {
-        await _gate.WaitAsync();
-        try
-        {
-            var all = await ReadUnlockedAsync();
-            var removed = all.RemoveAll(a => a.Id == id);
-            if (removed == 0) return false;
-            await WriteUnlockedAsync(all);
-            return true;
-        }
-        finally { _gate.Release(); }
+        DateTime sent;
+        string message;
+        try { (sent, message) = ParseId(id); }
+        catch { return Task.FromResult(false); }
+
+        return Task.FromResult(_db.DeleteBroadcastGroup(message, sent) > 0);
     }
 }
