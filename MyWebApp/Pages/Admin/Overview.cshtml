@@ -1,45 +1,294 @@
 @page
 @model CareerPath.Models.AdminOverviewModel
 @{
-    ViewData["Title"] = "Admin Overview";
+    Layout = null;
+    var currentUserName = User.Identity?.Name ?? "";
+    var userInitials = "";
+    if (currentUserName.Length > 0)
+    {
+        foreach (var part in currentUserName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (userInitials.Length < 2) userInitials += char.ToUpperInvariant(part[0]);
+        }
+    }
+    if (userInitials.Length == 0) userInitials = "?";
+
+    int totalUsers = 0, studentCount = 0, companyRepCount = 0, adminCount = 0;
+    foreach (var r in Model.UserRoleCounts)
+    {
+        int c = Convert.ToInt32(r.user_count);
+        totalUsers += c;
+        var role = (string)r.role;
+        if (role == "Student") studentCount = c;
+        else if (role == "CompanyRep") companyRepCount = c;
+        else if (role == "Admin") adminCount = c;
+    }
+    int activeCount = 0, suspendedCount = 0, maxStatusCount = 0;
+    foreach (var s in Model.AccountStatusCounts)
+    {
+        int c = Convert.ToInt32(s.user_count);
+        if (c > maxStatusCount) maxStatusCount = c;
+        var st = (string)s.accountstatus;
+        if (st == "Active") activeCount = c;
+        else if (st == "Suspended") suspendedCount = c;
+    }
+    int totalCompanies = 0, approvedCompanies = 0, pendingCompanies = 0, maxCompanyCount = 0;
+    foreach (var c0 in Model.CompanyApprovalCounts)
+    {
+        int c = Convert.ToInt32(c0.company_count);
+        totalCompanies += c;
+        if (c > maxCompanyCount) maxCompanyCount = c;
+        var st = (string)c0.approval_status;
+        if (st == "Approved") approvedCompanies = c;
+        else if (st == "Pending") pendingCompanies = c;
+    }
 }
-<h1>Admin Overview</h1>
-
-<h2>Users by role</h2>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Role</th><th>Count</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model.UserRoleCounts)
-        {
-            <tr><td>@r.role</td><td>@r.user_count</td></tr>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Overview — Admin Console — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
         }
-    </tbody>
-</table>
+      }
+    };
+  </script>
+  <style>
+    @@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="/Admin/Overview">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search users, companies, postings..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='/Admin/Announcements'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="relative">
+        <button type="button" onclick="document.getElementById(&#39;admin-user-menu&#39;).classList.toggle(&#39;hidden&#39;)" class="flex items-center gap-2.5 text-left rounded-lg px-1.5 py-1 hover:bg-canvas transition-colors">
+          <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">@userInitials</div>
+          <div class="hidden sm:flex flex-col text-left">
+            <span class="text-xs font-semibold text-ink leading-tight">@currentUserName</span>
+            <span class="text-[11px] text-muted leading-tight">CareerPath • Administrator</span>
+          </div>
+          <span class="material-symbols-outlined text-[16px] text-muted">expand_more</span>
+        </button>
+        <div id="admin-user-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-whisper rounded-lg shadow-lg py-1 z-50 text-xs">
+          <a href="/ChangePassword" class="flex items-center gap-2 px-3 py-2 text-ink hover:bg-canvas">
+            <span class="material-symbols-outlined text-[16px] text-muted">lock_reset</span>
+            <span>Change Password</span>
+          </a>
+          <div class="border-t border-whisper my-1"></div>
+          <a href="/Logout" class="flex items-center gap-2 px-3 py-2 text-red-600 hover:bg-canvas">
+            <span class="material-symbols-outlined text-[16px]">logout</span>
+            <span>Log Out</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
 
-<h2>Users by account status</h2>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Status</th><th>Count</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var s in Model.AccountStatusCounts)
-        {
-            <tr><td>@s.accountstatus</td><td>@s.user_count</td></tr>
-        }
-    </tbody>
-</table>
+  <!-- Sidebar: Admin Console -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto pb-12">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Admin Console</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="/Admin/Overview">
+          <span class="material-symbols-outlined text-[19px]">monitoring</span>
+          <span>Overview</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/CompanyApprovals">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">verified_user</span>
+            <span>Company Approvals</span>
+          </div>
+          <span class="font-mono text-xs text-terracotta bg-terracotta/10 border border-terracotta/20 px-1.5 py-0.5 rounded">@pendingCompanies</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Accounts">
+          <span class="material-symbols-outlined text-[19px]">manage_accounts</span>
+          <span>Accounts</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Admins">
+          <span class="material-symbols-outlined text-[19px]">admin_panel_settings</span>
+          <span>Admins</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Skills">
+          <span class="material-symbols-outlined text-[19px]">psychology</span>
+          <span>Skills</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Courses">
+          <span class="material-symbols-outlined text-[19px]">menu_book</span>
+          <span>Courses</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Postings">
+          <span class="material-symbols-outlined text-[19px]">fact_check</span>
+          <span>Postings</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Applications">
+          <span class="material-symbols-outlined text-[19px]">assignment</span>
+          <span>Applications</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Reports">
+          <span class="material-symbols-outlined text-[19px]">insights</span>
+          <span>Reports</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Announcements">
+          <span class="material-symbols-outlined text-[19px]">campaign</span>
+          <span>Announcements</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
 
-<h2>Companies by approval status</h2>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Status</th><th>Count</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var c in Model.CompanyApprovalCounts)
-        {
-            <tr><td>@c.approval_status</td><td>@c.company_count</td></tr>
-        }
-    </tbody>
-</table>
+  <!-- Main Content -->
+
+<!-- Main Content -->
+  <div class="pl-60 pt-14">
+    <main class="max-w-[1280px] mx-auto px-8 py-8 space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-whisper">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-ink">Platform Overview</h1>
+          <p class="text-sm text-muted mt-1">CareerPath activity across students, approved companies, and applications.</p>
+        </div>
+        <a href="/Admin/CompanyApprovals" class="px-4 py-2 text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white rounded-lg shadow-sm inline-flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">verified_user</span>
+          <span>Review @pendingCompanies Pending Approvals</span>
+        </a>
+      </div>
+
+      <!-- Platform Stat Cards -->
+      <section aria-label="Platform Statistics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Students</div>
+          <div class="text-3xl font-bold font-mono tabular-nums text-ink">@studentCount</div>
+          <p class="text-xs text-muted mt-1">Student accounts</p>
+        </div>
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Company Representatives</div>
+          <div class="text-3xl font-bold font-mono tabular-nums text-ink">@companyRepCount</div>
+          <p class="text-xs text-muted mt-1">Company representative accounts</p>
+        </div>
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Administrators</div>
+          <div class="text-3xl font-bold font-mono tabular-nums text-ink">@adminCount</div>
+          <p class="text-xs text-muted mt-1">Administrator accounts</p>
+        </div>
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Total Users</div>
+          <div class="text-3xl font-bold font-mono tabular-nums text-ink">@totalUsers</div>
+          <p class="text-xs text-muted mt-1">@activeCount active &bull; @suspendedCount suspended</p>
+        </div>
+        <div class="bg-surface border border-amber-200 rounded-xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-amber-800 uppercase tracking-wider mb-2">Pending Approvals</div>
+          <div class="text-3xl font-bold font-mono tabular-nums text-amber-700">@pendingCompanies</div>
+          <p class="text-xs text-amber-800 mt-1">@approvedCompanies approved of @totalCompanies companies</p>
+        </div>
+      </section>
+
+      <!-- Users by Account Status + Companies by Approval Status -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <section class="lg:col-span-7 bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-whisper pb-3">
+            <h2 class="text-base font-bold text-ink">Users by Account Status</h2>
+            <span class="text-xs font-mono text-muted">@totalUsers Total</span>
+          </div>
+          <div class="space-y-3 text-xs">
+            @if (Model.AccountStatusCounts.Count == 0)
+            {
+              <p class="text-muted">No data available.</p>
+            }
+            @foreach (var s in Model.AccountStatusCounts)
+            {
+              var status = (string)s.accountstatus;
+              var pct = maxStatusCount > 0 ? (int)Math.Round(Convert.ToInt32(s.user_count) * 100.0 / maxStatusCount) : 0;
+              var barClass = status == "Active" ? "bg-emerald-600" : status == "Suspended" ? "bg-red-500" : "bg-amber-500";
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-3 font-mono text-muted">@status</span>
+                <div class="col-span-7 h-2.5 rounded-full bg-canvas border border-whisper overflow-hidden"><div class="h-full @barClass rounded-full" style="width: @pct%"></div></div>
+                <span class="col-span-2 text-right font-mono font-semibold tabular-nums">@s.user_count</span>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="lg:col-span-5 bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-whisper pb-3">
+            <h2 class="text-base font-bold text-ink">Companies by Approval Status</h2>
+            <span class="text-xs font-mono text-muted">@totalCompanies Total</span>
+          </div>
+          <div class="space-y-4 text-xs">
+            @if (Model.CompanyApprovalCounts.Count == 0)
+            {
+              <p class="text-muted">No data available.</p>
+            }
+            @foreach (var c in Model.CompanyApprovalCounts)
+            {
+              var pct = maxCompanyCount > 0 ? (int)Math.Round(Convert.ToInt32(c.company_count) * 100.0 / maxCompanyCount) : 0;
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-ink">@c.approval_status</span>
+                  <span class="font-mono text-muted tabular-nums">@c.company_count companies</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-canvas border border-whisper overflow-hidden"><div class="h-full bg-terracotta rounded-full" style="width: @pct%"></div></div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+</body></html>

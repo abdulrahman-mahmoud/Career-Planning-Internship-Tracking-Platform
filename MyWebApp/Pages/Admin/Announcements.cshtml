@@ -1,24 +1,199 @@
 @page
 @model CareerPath.Models.AdminAnnouncementsModel
 @{
-    ViewData["Title"] = "Admin Announcements";
+    Layout = null;
+    var currentUserName = User.Identity?.Name ?? "";
+    var userInitials = "";
+    if (currentUserName.Length > 0)
+    {
+        foreach (var part in currentUserName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (userInitials.Length < 2) userInitials += char.ToUpperInvariant(part[0]);
+        }
+    }
+    if (userInitials.Length == 0) userInitials = "?";
+
 }
-<h1>Admin Announcements</h1>
-@if (Model.Notifications.Count == 0)
-{
-    <p>No announcements.</p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr><th>Message</th><th>Send date</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var n in Model.Notifications)
-            {
-                <tr><td>@n.messagetext</td><td>@n.send_date_time</td></tr>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Announcements — Admin Console — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
             }
-        </tbody>
-    </table>
-}
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="/Admin/Overview">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search users, companies, postings..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='/Admin/Announcements'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">@userInitials</div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">@currentUserName</span>
+          <span class="text-[11px] text-muted leading-tight">CareerPath • Administrator</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto pb-12">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Admin Console</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Overview">
+          <span class="material-symbols-outlined text-[19px]">monitoring</span>
+          <span>Overview</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/CompanyApprovals">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">verified_user</span>
+            <span>Company Approvals</span>
+          </div>
+          
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Accounts">
+          <span class="material-symbols-outlined text-[19px]">manage_accounts</span>
+          <span>Accounts</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Admins">
+          <span class="material-symbols-outlined text-[19px]">admin_panel_settings</span>
+          <span>Admins</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Skills">
+          <span class="material-symbols-outlined text-[19px]">psychology</span>
+          <span>Skills</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Courses">
+          <span class="material-symbols-outlined text-[19px]">menu_book</span>
+          <span>Courses</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Postings">
+          <span class="material-symbols-outlined text-[19px]">fact_check</span>
+          <span>Postings</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Applications">
+          <span class="material-symbols-outlined text-[19px]">assignment</span>
+          <span>Applications</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Admin/Reports">
+          <span class="material-symbols-outlined text-[19px]">insights</span>
+          <span>Reports</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="/Admin/Announcements">
+          <span class="material-symbols-outlined text-[19px]">campaign</span>
+          <span>Announcements</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+<div class="pl-60 pt-14">
+    <main class="max-w-[960px] mx-auto px-8 py-8 space-y-6">
+      <div class="pb-4 border-b border-whisper">
+        <h1 class="text-2xl font-bold tracking-tight text-ink">Announcements</h1>
+        <p class="text-sm text-muted mt-1">Send platform-wide notifications to all CareerPath users.</p>
+      </div>
+
+      <!-- Compose Form -->
+      <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-4">
+        <h2 class="text-sm font-bold text-ink border-b border-whisper pb-3">Compose Announcement</h2>
+        <form method="post" asp-page-handler="Send" class="space-y-4">
+          <div class="space-y-1">
+            <label for="ann-text" class="block text-xs font-medium text-ink">MessageText</label>
+            <textarea id="ann-text" name="message" rows="3" required placeholder="Write an announcement for all students and company representatives..." class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink placeholder:text-muted focus:border-terracotta focus:ring-1 focus:ring-terracotta"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold shadow-sm transition-colors">
+              Send to All Users
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- History List -->
+      <section class="bg-surface border border-whisper rounded-xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-whisper">
+          <h2 class="text-sm font-bold text-ink">Past Announcements</h2>
+        </div>
+        <div id="ann-history" class="divide-y divide-whisper">
+          @if (Model.Notifications.Count == 0)
+          {
+            <div class="p-5 space-y-1">
+              <p class="text-sm text-muted">No announcements yet.</p>
+            </div>
+          }
+          @for (int idx = Model.Notifications.Count - 1; idx >= 0; idx--)
+          {
+            var n = Model.Notifications[idx];
+            <div class="p-5 space-y-1">
+              <p class="text-sm text-ink">@n.messagetext</p>
+              <span class="text-xs font-mono text-muted block">@string.Format("{0:yyyy-MM-dd HH:mm}", n.send_date_time)</span>
+            </div>
+          }
+        </div>
+      </section>
+    </main>
+  </div>
+
+</body></html>

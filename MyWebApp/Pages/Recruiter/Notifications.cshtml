@@ -1,0 +1,191 @@
+@page
+@model CareerPath.Models.RecruiterNotificationsModel
+@{
+    Layout = null;
+    var displayName = User.Identity?.Name ?? "Recruiter";
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p.Length > 0 ? p[0].ToString().ToUpperInvariant() : ""));
+    string DeadlineStr(dynamic i)
+    {
+        var s = "";
+        try { s = ((DateTime)i.deadline).ToString("yyyy-MM-dd"); } catch { try { s = i.deadline?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string DateTimeStr(dynamic v)
+    {
+        var s = "";
+        try { s = ((DateTime)v).ToString("yyyy-MM-dd HH:mm"); } catch { try { s = v?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string StatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "Open" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+            "Closed" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200",
+            "Accepted" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+            "Rejected" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-red-50 text-red-700 border border-red-200",
+            "Under Review" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200",
+            "Withdrawn" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-muted border-zinc-200",
+            _ => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200"
+        };
+    }
+}
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Notifications — Recruiter Portal — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="/Recruiter/Dashboard">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search postings, applicants..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='/Recruiter/Notifications'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">@initials</div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">@User.Identity?.Name</span>
+          <span class="text-[11px] text-muted leading-tight">Company Representative</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar: Recruiter Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Recruiter Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/Dashboard">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/CompanyProfile">
+          <span class="material-symbols-outlined text-[19px]">apartment</span>
+          <span>Company Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/MyPostings">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>My Postings</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/MyPostings">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">groups</span>
+            <span>Applicants</span>
+          </div>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="/Recruiter/Notifications">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  
+  <div class="pl-60 pt-14">
+    <main class="max-w-[960px] mx-auto px-8 py-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-whisper">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-ink">Notifications</h1>
+          <p class="text-sm text-muted mt-1">Updates on new applications, candidate withdrawals, and company approval.</p>
+        </div>
+      </div>
+
+      @if (Model.Notifications.Count > 0)
+      {
+      <section id="notif-list" class="bg-surface border border-whisper rounded-xl shadow-sm divide-y divide-whisper overflow-hidden">
+        @foreach (var n in Model.Notifications)
+        {
+          <div class="notif-item p-5 flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <span class="w-2 h-2 rounded-full bg-whisper mt-1.5 shrink-0"></span>
+              <div class="space-y-1">
+                <p class="text-sm text-ink">@n.messagetext</p>
+                <span class="text-xs font-mono text-muted block">@DateTimeStr(n.send_date_time)</span>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+      }
+      else
+      {
+      <section id="notif-empty" class="bg-surface border border-whisper rounded-xl p-12 text-center flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 rounded-lg bg-canvas border border-whisper flex items-center justify-center text-muted">
+          <span class="material-symbols-outlined text-[22px]">notifications_off</span>
+        </div>
+        <h2 class="text-sm font-semibold text-ink">No notifications</h2>
+        <p class="text-xs text-muted max-w-sm">You are all caught up. New applicant submissions and company updates will appear here.</p>
+      </section>
+      }
+    </main>
+  </div>
+
+</body></html>

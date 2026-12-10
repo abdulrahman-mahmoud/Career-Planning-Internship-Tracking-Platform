@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using CareerPath.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -19,6 +20,31 @@ internal static class PageHelpers
 
 internal static class AuthHelper
 {
+    // PBKDF2 password hashing. Format: pbkdf2$<iterations>$<salt b64>$<hash b64>
+    // Legacy plaintext passwords (seed data) still verify and are upgraded on login.
+    public static string HashPassword(string password)
+    {
+        var salt = RandomNumberGenerator.GetBytes(16);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
+        return $"pbkdf2$100000${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
+    }
+
+    public static bool IsHashed(string stored) => stored.StartsWith("pbkdf2$", StringComparison.Ordinal);
+
+    public static bool VerifyPassword(string password, string stored)
+    {
+        if (!IsHashed(stored))
+        {
+            return string.Equals(password, stored, StringComparison.Ordinal);
+        }
+        var parts = stored.Split('$');
+        if (parts.Length != 4 || !int.TryParse(parts[1], out var iterations)) return false;
+        var salt = Convert.FromBase64String(parts[2]);
+        var expected = Convert.FromBase64String(parts[3]);
+        var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, expected.Length);
+        return CryptographicOperations.FixedTimeEquals(actual, expected);
+    }
+
     public static Task SignInAsync(HttpContext context, dynamic user)
     {
         var claims = new List<Claim>
@@ -37,6 +63,8 @@ public class LoginModel : PageModel
     private readonly CareerPathDb _db;
 
     public string? Error { get; set; }
+    public bool AccountSuspended { get; set; }
+    public bool AccountPending { get; set; }
 
     public LoginModel(CareerPathDb db)
     {
@@ -66,16 +94,24 @@ public class LoginModel : PageModel
             return Page();
         }
 
-        var user = _db.GetUserByEmailAndPassword(email, password);
-        if (user == null)
+        var user = _db.GetUserByEmail(email);
+        if (user == null || !AuthHelper.VerifyPassword(password, (string)user.password))
         {
-            Error = "Invalid email or password, or the account is not active.";
+            Error = "Invalid email or password.";
             return Page();
         }
         if ((string)user.accountstatus != "Active")
         {
-            Error = "The account is not active.";
+            AccountSuspended = (string)user.accountstatus == "Suspended";
+            AccountPending = (string)user.accountstatus == "Pending";
+            Error = AccountSuspended
+                ? "Your account has been suspended. Please contact an administrator."
+                : "Your account is pending approval.";
             return Page();
+        }
+        if (!AuthHelper.IsHashed((string)user.password))
+        {
+            _db.UpdatePassword((int)user.userid, AuthHelper.HashPassword(password));
         }
 
         var claims = new List<Claim>
@@ -104,9 +140,13 @@ public class StudentDashboardModel : PageModel
 
     public int UserId { get; private set; }
     public dynamic Student = null!;
+    public dynamic User = null!;
     public List<dynamic> Skills = new();
     public List<dynamic> Courses = new();
     public List<dynamic> Projects = new();
+    public List<dynamic> Goals = new();
+    public List<dynamic> Applications = new();
+    public List<dynamic> Internships = new();
 
     public StudentDashboardModel(CareerPathDb db)
     {
@@ -116,6 +156,7 @@ public class StudentDashboardModel : PageModel
     public void OnGet()
     {
         UserId = PageHelpers.GetUserId(this);
+        User = _db.GetUserById(UserId);
         var students = _db.GetStudentByUserId(UserId);
         if (students.Count > 0)
         {
@@ -124,7 +165,11 @@ public class StudentDashboardModel : PageModel
             Skills = _db.GetStudentSkills(sid);
             Courses = _db.GetStudentCourses(sid);
             Projects = _db.GetStudentProjects(sid);
+            Goals = _db.GetStudentGoals(sid);
+            Applications = _db.GetApplicationsForStudent(sid);
         }
+        Internships = _db.GetInternshipsFiltered(null, null, null)
+            .Where(i => (string)i.status == "Open").Take(6).ToList();
     }
 }
 
@@ -145,8 +190,27 @@ public class StudentMyApplicationsModel : PageModel
     public void OnGet()
     {
         UserId = PageHelpers.GetUserId(this);
-        Applications = _db.GetApplicationsForStudent(UserId);
+        var students = _db.GetStudentByUserId(UserId);
+        int sid = students.Count > 0 ? (int)students[0].studentid : 0;
+        Applications = _db.GetApplicationsForStudent(sid);
         Statuses = _db.GetApplicationStatuses();
+    }
+
+    public IActionResult OnPostWithdraw(int applicationId)
+    {
+        var application = _db.GetApplicationById(applicationId);
+        if (application == null) return RedirectToPage("/Student/MyApplications");
+        var students = _db.GetStudentByUserId(PageHelpers.GetUserId(this));
+        if (students.Count == 0 || (int)application.studentid != (int)students[0].studentid)
+        {
+            return RedirectToPage("/Student/MyApplications");
+        }
+        if ((string)application.current_status != "pending" && (string)application.current_status != "Under Review")
+        {
+            return RedirectToPage("/Student/MyApplications");
+        }
+        _db.UpdateApplicationStatus(applicationId, "Withdrawn");
+        return RedirectToPage("/Student/MyApplications");
     }
 }
 
@@ -180,6 +244,7 @@ public class RecruiterPostingApplicantsModel : PageModel
     private readonly CareerPathDb _db;
 
     public int? InternshipId { get; private set; }
+    public dynamic Internship = null!;
     public List<dynamic> Applications = new();
 
     public RecruiterPostingApplicantsModel(CareerPathDb db)
@@ -192,8 +257,26 @@ public class RecruiterPostingApplicantsModel : PageModel
         InternshipId = int.TryParse(Request.Query["internshipId"].ToString(), out var id) ? id : null;
         if (InternshipId.HasValue)
         {
+            Internship = _db.GetInternshipById(InternshipId.Value);
             Applications = _db.GetApplicationsForInternship(InternshipId.Value);
         }
+    }
+
+    public IActionResult OnPostUpdateStatus(int applicationId, string status)
+    {
+        var application = _db.GetApplicationById(applicationId);
+        if (application == null) return RedirectToPage("/Recruiter/Dashboard");
+        int? companyId = _db.GetCompanyIdForUser(PageHelpers.GetUserId(this));
+        if (!companyId.HasValue || (int)application.companyid != companyId.Value)
+        {
+            return RedirectToPage("/Recruiter/Dashboard");
+        }
+        var allowed = new[] { "pending", "Under Review", "Accepted", "Rejected", "Withdrawn" };
+        if (!allowed.Contains(status)) status = "Under Review";
+        int historyId = _db.UpdateApplicationStatus(applicationId, status);
+        _db.InsertNotification((int)application.student_userid,
+            $"Your application for '{application.position_title}' is now: {status}.", historyId);
+        return RedirectToPage("/Recruiter/PostingApplicants", new { internshipId = (int)application.internshipid });
     }
 }
 
@@ -235,6 +318,15 @@ public class AdminAccountsModel : PageModel
     {
         Users = _db.GetUsers();
     }
+
+    public IActionResult OnPostSetAccountStatus(int userId, string status)
+    {
+        if (status == "Active" || status == "Suspended" || status == "Pending")
+        {
+            _db.UpdateAccountStatus(userId, status);
+        }
+        return RedirectToPage("/Admin/Accounts");
+    }
 }
 
 [Authorize(Roles = "Admin")]
@@ -252,6 +344,15 @@ public class AdminCompanyApprovalsModel : PageModel
     public void OnGet()
     {
         Companies = _db.GetCompanies();
+    }
+
+    public IActionResult OnPostSetApproval(int companyId, string status)
+    {
+        if (status == "Approved" || status == "Rejected" || status == "Pending")
+        {
+            _db.UpdateCompanyApproval(companyId, status);
+        }
+        return RedirectToPage("/Admin/CompanyApprovals");
     }
 }
 
@@ -329,7 +430,7 @@ public class StudentRegisterModel : PageModel
             return Page();
         }
 
-        int userId = _db.InsertUser(Name!, Email!, Password!, "Student", "Active");
+        int userId = _db.InsertUser(Name!, Email!, AuthHelper.HashPassword(Password!), "Student", "Active");
         _db.InsertStudent(userId, Major!, gpa, studyYear, University!);
 
         var user = _db.GetUserById(userId);
@@ -363,7 +464,7 @@ public class CompanyRepRegisterModel : PageModel
             return Page();
         }
 
-        int userId = _db.InsertUser(Name!, Email!, Password!, "CompanyRep", "Active");
+        int userId = _db.InsertUser(Name!, Email!, AuthHelper.HashPassword(Password!), "CompanyRep", "Active");
         string? website = string.IsNullOrWhiteSpace(Website) ? null : Website;
         int companyId = _db.InsertCompany(CompanyName!, Industry!, "Pending", website);
         _db.InsertCompanyRepresentative(companyId, userId);
@@ -374,6 +475,7 @@ public class CompanyRepRegisterModel : PageModel
     }
 }
 
+[Authorize(Roles = "Student")]
 public class StudentNotificationsModel : PageModel
 {
     private readonly CareerPathDb _db;
@@ -456,6 +558,18 @@ public class AdminAnnouncementsModel : PageModel
     {
         Notifications = _db.GetAllNotifications();
     }
+
+    public IActionResult OnPostSend(string message)
+    {
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            foreach (var u in _db.GetUsers())
+            {
+                _db.InsertNotification((int)u.userid, message.Trim(), null);
+            }
+        }
+        return RedirectToPage("/Admin/Announcements");
+    }
 }
 
 [Authorize(Roles = "Admin")]
@@ -473,6 +587,21 @@ public class AdminSkillsModel : PageModel
     public void OnGet()
     {
         Skills = _db.GetSkills();
+    }
+
+    public IActionResult OnPostAdd(string skillName, string skillType)
+    {
+        if (!string.IsNullOrWhiteSpace(skillName))
+        {
+            _db.InsertSkill(skillName.Trim(), string.IsNullOrWhiteSpace(skillType) ? "Technical" : skillType.Trim());
+        }
+        return RedirectToPage("/Admin/Skills");
+    }
+
+    public IActionResult OnPostDelete(int skillId)
+    {
+        _db.DeleteSkill(skillId);
+        return RedirectToPage("/Admin/Skills");
     }
 }
 
@@ -492,6 +621,21 @@ public class AdminCoursesModel : PageModel
     {
         Courses = _db.GetCourses();
     }
+
+    public IActionResult OnPostAdd(string courseName)
+    {
+        if (!string.IsNullOrWhiteSpace(courseName))
+        {
+            _db.InsertCourse(courseName.Trim());
+        }
+        return RedirectToPage("/Admin/Courses");
+    }
+
+    public IActionResult OnPostDelete(int courseId)
+    {
+        _db.DeleteCourse(courseId);
+        return RedirectToPage("/Admin/Courses");
+    }
 }
 
 [Authorize(Roles = "Admin")]
@@ -509,6 +653,15 @@ public class AdminPostingsModel : PageModel
     public void OnGet()
     {
         Internships = _db.GetInternships();
+    }
+
+    public IActionResult OnPostSetStatus(int internshipId, string status)
+    {
+        if (status == "Open" || status == "Closed")
+        {
+            _db.SetInternshipStatus(internshipId, status);
+        }
+        return RedirectToPage("/Admin/Postings");
     }
 }
 
@@ -537,6 +690,7 @@ public class ChangePasswordModel : PageModel
 
     public async Task<IActionResult> OnPost(string CurrentPassword, string NewPassword, string ConfirmPassword)
     {
+        UserId = PageHelpers.GetUserId(this);
         if (string.IsNullOrWhiteSpace(CurrentPassword) || string.IsNullOrWhiteSpace(NewPassword) || string.IsNullOrWhiteSpace(ConfirmPassword))
         {
             Error = "Please fill in all fields.";
@@ -553,12 +707,12 @@ public class ChangePasswordModel : PageModel
             Error = "User not found.";
             return Page();
         }
-        if ((string)user.password != CurrentPassword)
+        if (!AuthHelper.VerifyPassword(CurrentPassword, (string)user.password))
         {
             Error = "Current password is incorrect.";
             return Page();
         }
-        _db.UpdatePassword(UserId, NewPassword);
+        _db.UpdatePassword(UserId, AuthHelper.HashPassword(NewPassword));
         return RedirectToPage("/Index");
     }
 }
@@ -570,7 +724,10 @@ public class InternshipsDirectoryModel : PageModel
     public string? Field { get; set; }
     public string? Location { get; set; }
     public string? Duration { get; set; }
+    public string? Error { get; set; }
     public List<dynamic> Internships = new();
+    public List<dynamic> RequiredSkills = new();
+    public HashSet<int> AppliedInternshipIds = new();
 
     public InternshipsDirectoryModel(CareerPathDb db)
     {
@@ -583,5 +740,276 @@ public class InternshipsDirectoryModel : PageModel
         Location = Request.Query["location"].ToString();
         Duration = Request.Query["duration"].ToString();
         Internships = _db.GetInternshipsFiltered(Field, Location, Duration);
+        RequiredSkills = _db.GetInternshipSkills();
+        int uid = PageHelpers.GetUserId(this);
+        if (uid > 0 && User.IsInRole("Student"))
+        {
+            var mine = _db.GetStudentByUserId(uid);
+            if (mine.Count > 0)
+            {
+                foreach (var a in _db.GetApplicationsForStudent((int)mine[0].studentid))
+                {
+                    AppliedInternshipIds.Add((int)a.internshipid);
+                }
+            }
+        }
     }
+
+    public IActionResult OnPostApply(int internshipId, string? coverLetter)
+    {
+        if (!User.IsInRole("Student"))
+        {
+            return RedirectToPage("/Login");
+        }
+        int uid = PageHelpers.GetUserId(this);
+        var students = _db.GetStudentByUserId(uid);
+        if (students.Count == 0) return RedirectToPage("/Login");
+        int sid = (int)students[0].studentid;
+        int applicationId = _db.InsertApplication(sid, internshipId, coverLetter);
+        if (applicationId == 0)
+        {
+            Error = "You have already applied to this internship.";
+            OnGet();
+            return Page();
+        }
+        int historyId = _db.InsertStatusHistory(applicationId, "pending");
+        _db.InsertNotification(uid, "Your application was submitted and is pending review.", historyId);
+        return RedirectToPage("/Student/MyApplications");
+    }
+}
+
+// ---------- Added for frontend integration ----------
+
+[Authorize(Roles = "Student")]
+public class StudentProfileModel : PageModel
+{
+    private readonly CareerPathDb _db;
+    public dynamic Student = null!;
+    public dynamic User = null!;
+    public List<dynamic> Skills = new();
+    public List<dynamic> Courses = new();
+    public List<dynamic> Projects = new();
+    public List<dynamic> Goals = new();
+    public List<dynamic> AllSkills = new();
+    public List<dynamic> AllCourses = new();
+    public StudentProfileModel(CareerPathDb db) { _db = db; }
+    private int StudentId()
+    {
+        var s = _db.GetStudentByUserId(PageHelpers.GetUserId(this));
+        return s.Count > 0 ? (int)s[0].studentid : 0;
+    }
+    public void OnGet()
+    {
+        int uid = PageHelpers.GetUserId(this);
+        User = _db.GetUserById(uid);
+        var students = _db.GetStudentByUserId(uid);
+        if (students.Count > 0)
+        {
+            Student = students[0];
+            int sid = (int)Student.studentid;
+            Skills = _db.GetStudentSkills(sid);
+            Courses = _db.GetStudentCourses(sid);
+            Projects = _db.GetStudentProjects(sid);
+            Goals = _db.GetStudentGoals(sid);
+        }
+        AllSkills = _db.GetSkills();
+        AllCourses = _db.GetCourses();
+    }
+    public IActionResult OnPostUpdateProfile(string major, string gpa, string studyYear, string university)
+    {
+        var sid = StudentId();
+        if (sid > 0 && decimal.TryParse(gpa, out var g) && int.TryParse(studyYear, out var y))
+        {
+            _db.UpdateStudentProfile(sid, major, g, y, university);
+        }
+        return RedirectToPage("/Student/Profile");
+    }
+    public IActionResult OnPostAddSkill(int skillId, string proficiency)
+    {
+        var sid = StudentId();
+        if (sid > 0 && skillId > 0)
+        {
+            try { _db.AddStudentSkill(sid, skillId, string.IsNullOrWhiteSpace(proficiency) ? "Beginner" : proficiency); } catch { }
+        }
+        return RedirectToPage("/Student/Profile");
+    }
+    public IActionResult OnPostAddCourse(int courseId, string status)
+    {
+        var sid = StudentId();
+        if (sid > 0 && courseId > 0)
+        {
+            try { _db.AddStudentCourse(sid, courseId, string.IsNullOrWhiteSpace(status) ? "Completed" : status); } catch { }
+        }
+        return RedirectToPage("/Student/Profile");
+    }
+    public IActionResult OnPostAddProject(string projectTitle)
+    {
+        var sid = StudentId();
+        if (sid > 0 && !string.IsNullOrWhiteSpace(projectTitle)) _db.AddProject(sid, projectTitle.Trim());
+        return RedirectToPage("/Student/Profile");
+    }
+    public IActionResult OnPostAddGoal(string goalDescription)
+    {
+        var sid = StudentId();
+        if (sid > 0 && !string.IsNullOrWhiteSpace(goalDescription)) _db.AddCareerGoal(sid, goalDescription.Trim());
+        return RedirectToPage("/Student/Profile");
+    }
+}
+
+[Authorize(Roles = "CompanyRep")]
+public class RecruiterNotificationsModel : PageModel
+{
+    private readonly CareerPathDb _db;
+    public List<dynamic> Notifications = new();
+    public RecruiterNotificationsModel(CareerPathDb db) { _db = db; }
+    public void OnGet() { Notifications = _db.GetNotifications(PageHelpers.GetUserId(this)); }
+}
+
+[Authorize(Roles = "CompanyRep")]
+public class RecruiterCreateEditPostingModel : PageModel
+{
+    private readonly CareerPathDb _db;
+    public dynamic Internship = null!;
+    public List<dynamic> Skills = new();
+    public List<int> SelectedSkillIds = new();
+    public string? Error { get; set; }
+    public RecruiterCreateEditPostingModel(CareerPathDb db) { _db = db; }
+    public void OnGet()
+    {
+        Skills = _db.GetSkills();
+        if (int.TryParse(Request.Query["internshipId"].ToString(), out var id))
+        {
+            var found = _db.GetInternshipById(id);
+            int? companyId = _db.GetCompanyIdForUser(PageHelpers.GetUserId(this));
+            if (found != null && companyId.HasValue && (int)found.companyid == companyId.Value)
+            {
+                Internship = found;
+                SelectedSkillIds = _db.GetSkillsForInternship(id).Select(s => (int)s.skillid).ToList();
+            }
+        }
+    }
+    public IActionResult OnPostSave(string positionTitle, string? field, string? locations, string deadline, string duration, string? status, string? description, int[]? skillIds)
+    {
+        int? companyId = _db.GetCompanyIdForUser(PageHelpers.GetUserId(this));
+        if (!companyId.HasValue) return RedirectToPage("/Recruiter/Dashboard");
+        if (string.IsNullOrWhiteSpace(positionTitle) || !DateTime.TryParse(deadline, out var dl) || !int.TryParse(duration, out var dur))
+        {
+            Error = "Position title, a valid deadline and duration are required.";
+            OnGet();
+            return Page();
+        }
+        string st = status == "Closed" ? "Closed" : "Open";
+        int internshipId;
+        if (int.TryParse(Request.Form["internshipId"].ToString(), out var eid) && eid > 0)
+        {
+            var existing = _db.GetInternshipById(eid);
+            if (existing == null || (int)existing.companyid != companyId.Value) return RedirectToPage("/Recruiter/MyPostings");
+            _db.UpdateInternship(eid, positionTitle, field, locations, dl, st, description, dur);
+            internshipId = eid;
+        }
+        else
+        {
+            internshipId = _db.InsertInternship(companyId.Value, positionTitle, field, locations, dl, st, description, dur);
+        }
+        _db.DeleteInternshipSkills(internshipId);
+        if (skillIds != null)
+        {
+            foreach (var sk in skillIds.Distinct()) _db.InsertInternshipSkill(internshipId, sk);
+        }
+        return RedirectToPage("/Recruiter/MyPostings");
+    }
+    public IActionResult OnPostSetStatus(int internshipId, string status)
+    {
+        var found = _db.GetInternshipById(internshipId);
+        int? companyId = _db.GetCompanyIdForUser(PageHelpers.GetUserId(this));
+        if (found != null && companyId.HasValue && (int)found.companyid == companyId.Value && (status == "Open" || status == "Closed"))
+        {
+            _db.SetInternshipStatus(internshipId, status);
+        }
+        return RedirectToPage("/Recruiter/MyPostings");
+    }
+}
+
+[Authorize(Roles = "CompanyRep")]
+public class RecruiterApplicantDetailModel : PageModel
+{
+    private readonly CareerPathDb _db;
+    public dynamic Application = null!;
+    public dynamic Student = null!;
+    public List<dynamic> Skills = new();
+    public List<dynamic> Courses = new();
+    public List<dynamic> Projects = new();
+    public List<dynamic> Goals = new();
+    public List<dynamic> RequiredSkills = new();
+    public RecruiterApplicantDetailModel(CareerPathDb db) { _db = db; }
+    public void OnGet()
+    {
+        if (!int.TryParse(Request.Query["applicationId"].ToString(), out var id)) return;
+        Application = _db.GetApplicationById(id);
+        if (Application == null) return;
+        int sid = (int)Application.studentid;
+        Student = _db.GetStudentByStudentId(sid);
+        Skills = _db.GetStudentSkills(sid);
+        Courses = _db.GetStudentCourses(sid);
+        Projects = _db.GetStudentProjects(sid);
+        Goals = _db.GetStudentGoals(sid);
+        RequiredSkills = _db.GetSkillsForInternship((int)Application.internshipid);
+    }
+    public IActionResult OnPostUpdateStatus(int applicationId, string status)
+    {
+        var application = _db.GetApplicationById(applicationId);
+        if (application == null) return RedirectToPage("/Recruiter/Dashboard");
+        int? companyId = _db.GetCompanyIdForUser(PageHelpers.GetUserId(this));
+        if (!companyId.HasValue || (int)application.companyid != companyId.Value) return RedirectToPage("/Recruiter/Dashboard");
+        var allowed = new[] { "pending", "Under Review", "Accepted", "Rejected", "Withdrawn" };
+        if (!allowed.Contains(status)) status = "Under Review";
+        int historyId = _db.UpdateApplicationStatus(applicationId, status);
+        _db.InsertNotification((int)application.student_userid, $"Your application for '{application.position_title}' is now: {status}.", historyId);
+        return RedirectToPage("/Recruiter/ApplicantDetail", new { applicationId });
+    }
+}
+
+[Authorize(Roles = "CompanyRep")]
+public class RecruiterPostingStatisticsModel : PageModel
+{
+    private readonly CareerPathDb _db;
+    public dynamic Internship = null!;
+    public List<dynamic> Applications = new();
+    public RecruiterPostingStatisticsModel(CareerPathDb db) { _db = db; }
+    public void OnGet()
+    {
+        if (!int.TryParse(Request.Query["internshipId"].ToString(), out var id)) return;
+        Internship = _db.GetInternshipById(id);
+        Applications = _db.GetApplicationsForInternship(id);
+    }
+}
+
+[Authorize(Roles = "Admin")]
+public class AdminAdminsModel : PageModel
+{
+    private readonly CareerPathDb _db;
+    public List<dynamic> Admins = new();
+    public string? Error { get; set; }
+    public AdminAdminsModel(CareerPathDb db) { _db = db; }
+    public void OnGet() { Admins = _db.GetUsers().Where(u => (string)u.role == "Admin").ToList(); }
+    public IActionResult OnPostCreate(string name, string email, string password)
+    {
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            Error = "Name, email and password are required.";
+            OnGet();
+            return Page();
+        }
+        _db.InsertUser(name, email, AuthHelper.HashPassword(password), "Admin", "Active");
+        return RedirectToPage("/Admin/Admins");
+    }
+}
+
+[Authorize(Roles = "Admin")]
+public class AdminApplicationsModel : PageModel
+{
+    private readonly CareerPathDb _db;
+    public List<dynamic> Applications = new();
+    public AdminApplicationsModel(CareerPathDb db) { _db = db; }
+    public void OnGet() { Applications = _db.GetAllApplications(); }
 }

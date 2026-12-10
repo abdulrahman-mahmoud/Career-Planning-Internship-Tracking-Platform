@@ -1,33 +1,230 @@
 @page
 @model CareerPath.Models.RecruiterMyPostingsModel
 @{
-    ViewData["Title"] = "My Postings";
+    Layout = null;
+    var displayName = User.Identity?.Name ?? "Recruiter";
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p.Length > 0 ? p[0].ToString().ToUpperInvariant() : ""));
+    string DeadlineStr(dynamic i)
+    {
+        var s = "";
+        try { s = ((DateTime)i.deadline).ToString("yyyy-MM-dd"); } catch { try { s = i.deadline?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string DateTimeStr(dynamic v)
+    {
+        var s = "";
+        try { s = ((DateTime)v).ToString("yyyy-MM-dd HH:mm"); } catch { try { s = v?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string StatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "Open" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+            "Closed" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200",
+            "Accepted" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+            "Rejected" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-red-50 text-red-700 border border-red-200",
+            "Under Review" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200",
+            "Withdrawn" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-muted border-zinc-200",
+            _ => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200"
+        };
+    }
 }
-<h1>My Postings</h1>
-@if (Model.Internships.Count == 0)
-{
-    <p>No postings.</p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr><th>Internship ID</th><th>Position Title</th><th>Field</th><th>Location</th><th>Deadline</th><th>Status</th><th>Duration</th><th>Company</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var i in Model.Internships)
-            {
-                <tr>
-                    <td>@i.internshipid</td>
-                    <td>@i.position_title</td>
-                    <td>@i.field</td>
-                    <td>@i.locations</td>
-                    <td>@i.deadline</td>
-                    <td>@i.status</td>
-                    <td>@i.duration</td>
-                    <td>@i.company_name</td>
-                </tr>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>My Postings — Recruiter Portal — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
             }
-        </tbody>
-    </table>
-}
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="/Recruiter/Dashboard">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search postings, applicants..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='/Recruiter/Notifications'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">@initials</div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">@User.Identity?.Name</span>
+          <span class="text-[11px] text-muted leading-tight">Company Representative</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar: Recruiter Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Recruiter Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/Dashboard">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/CompanyProfile">
+          <span class="material-symbols-outlined text-[19px]">apartment</span>
+          <span>Company Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="/Recruiter/MyPostings">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>My Postings</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/MyPostings">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">groups</span>
+            <span>Applicants</span>
+          </div>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/Notifications">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  
+  <div class="pl-60 pt-14">
+    <main class="max-w-[1280px] mx-auto px-8 py-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-whisper">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-ink">My Postings</h1>
+          <p class="text-sm text-muted mt-1">Manage your internship openings and review applicants.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <a href="/Recruiter/CreateEditPosting" class="px-4 py-2 text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white rounded-lg transition-colors shadow-sm inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            <span>New Posting</span>
+          </a>
+        </div>
+      </div>
+
+      @if (Model.Internships.Count > 0)
+      {
+      <section id="postings-table-card" class="bg-surface border border-whisper rounded-xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-whisper bg-canvas text-[11px] font-mono uppercase text-muted">
+                <th class="py-3 px-6 font-medium">PositionTitle</th>
+                <th class="py-3 px-4 font-medium">Field</th>
+                <th class="py-3 px-4 font-medium">Location</th>
+                <th class="py-3 px-4 font-medium">Deadline</th>
+                <th class="py-3 px-4 font-medium">Status</th>
+                <th class="py-3 px-6 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-whisper text-sm">
+              @foreach (var i in Model.Internships)
+              {
+                var isOpen = (string)i.status == "Open";
+                <tr class="hover:bg-canvas/60 transition-colors">
+                  <td class="py-4 px-6 font-semibold text-ink">@i.position_title</td>
+                  <td class="py-4 px-4 text-xs text-muted">@i.field</td>
+                  <td class="py-4 px-4 text-xs text-muted">@i.locations</td>
+                  <td class="py-4 px-4 text-xs font-mono tabular-nums text-muted">@DeadlineStr(i)</td>
+                  <td class="py-4 px-4">
+                    <span class="@StatusBadgeClass((string)i.status)">@i.status</span>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <div class="inline-flex items-center gap-2 text-xs font-medium">
+                      <a href="/Recruiter/CreateEditPosting?internshipId=@i.internshipid" class="px-2.5 py-1 rounded border border-whisper bg-surface hover:bg-canvas text-ink">Edit</a>
+                      <form method="post" asp-page="/Recruiter/CreateEditPosting" asp-page-handler="SetStatus" class="inline">
+                        <input type="hidden" name="internshipId" value="@i.internshipid">
+                        <input type="hidden" name="status" value="@(isOpen ? "Closed" : "Open")">
+                        <button type="submit" class="px-2.5 py-1 rounded border border-whisper bg-surface hover:bg-canvas text-muted hover:text-ink">@(isOpen ? "Close" : "Open")</button>
+                      </form>
+                      <a href="/Recruiter/PostingApplicants?internshipId=@i.internshipid" class="px-2.5 py-1 rounded bg-terracotta/10 text-terracotta hover:bg-terracotta/15 font-semibold">View Applicants</a>
+                      <a href="/Recruiter/PostingStatistics?internshipId=@i.internshipid" class="px-2.5 py-1 rounded border border-whisper bg-surface hover:bg-canvas text-ink">Statistics</a>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+      }
+      else
+      {
+      <section id="postings-empty-state" class="bg-surface border border-whisper rounded-xl p-12 text-center flex flex-col items-center justify-center space-y-3">
+        <div class="w-10 h-10 rounded-lg bg-canvas border border-whisper flex items-center justify-center text-muted">
+          <span class="material-symbols-outlined text-[22px]">work_off</span>
+        </div>
+        <h2 class="text-sm font-semibold text-ink">No internship postings yet</h2>
+        <p class="text-xs text-muted max-w-sm">Create your first internship posting to start receiving applications from students.</p>
+        <a href="/Recruiter/CreateEditPosting" class="mt-2 px-4 py-2 text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white rounded-lg inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">add</span>
+          <span>New Posting</span>
+        </a>
+      </section>
+      }
+    </main>
+  </div>
+
+</body></html>

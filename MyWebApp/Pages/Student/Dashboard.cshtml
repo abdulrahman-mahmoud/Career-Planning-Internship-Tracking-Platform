@@ -1,64 +1,417 @@
 @page
 @model CareerPath.Models.StudentDashboardModel
 @{
-    ViewData["Title"] = "Student Dashboard";
+    Layout = null;
+    var displayName = "";
+    var titleLine = "Student";
+    try { displayName = (string)Model.User.name; } catch { displayName = User.Identity?.Name ?? "Student"; }
+    var firstName = displayName.Split(' ').FirstOrDefault() ?? displayName;
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p.Length > 0 ? p[0].ToString().ToUpperInvariant() : ""));
+    if (Model.Student != null)
+    {
+        try { titleLine = $"Year {Model.Student.study_year} • {Model.Student.major}"; } catch { }
+    }
+    string DeadlineStr(dynamic i)
+    {
+        var s = "";
+        try { s = ((DateTime)i.deadline).ToString("yyyy-MM-dd"); } catch { try { s = i.deadline?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string SubmittedStr(dynamic a)
+    {
+        var s = "";
+        try { s = ((DateTime)a.submitted_at).ToString("yyyy-MM-dd"); } catch { try { s = a.submitted_at?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string CompanyInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parts.Take(2).Select(p => p[0].ToString().ToUpperInvariant()));
+    }
 }
-<h1>Student Dashboard</h1>
-
-<h2>Student profile</h2>
-@if (Model.Student != null)
-{
-    <table class="table table-striped">
-        <thead>
-            <tr><th>Student ID</th><th>Major</th><th>Grade Point Average</th><th>Study Year</th><th>University</th></tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>@Model.Student.studentid</td>
-                <td>@Model.Student.major</td>
-                <td>@Model.Student.gpa</td>
-                <td>@Model.Student.study_year</td>
-                <td>@Model.Student.university</td>
-            </tr>
-        </tbody>
-    </table>
-}
-
-<h2>Skills</h2>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Skill</th><th>Proficiency</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var s in Model.Skills)
-        {
-            <tr><td>@s.skill_name</td><td>@s.SkillProficiency</td></tr>
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Student Dashboard — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
         }
-    </tbody>
-</table>
+      }
+    };
+  </script>
+  <style>
+    @@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="/Student/Dashboard">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" placeholder="Search internships, companies..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <a aria-label="Notifications" href="/Student/Notifications" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </a>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="relative">
+        <button type="button" onclick="document.getElementById(&#39;student-user-menu&#39;).classList.toggle(&#39;hidden&#39;)" class="flex items-center gap-2.5 text-left rounded-lg px-1.5 py-1 hover:bg-canvas transition-colors">
+          <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">@initials</div>
+          <div class="hidden sm:flex flex-col text-left">
+            <span class="text-xs font-semibold text-ink leading-tight">@displayName</span>
+            <span class="text-[11px] text-muted leading-tight">@titleLine</span>
+          </div>
+          <span class="material-symbols-outlined text-[16px] text-muted">expand_more</span>
+        </button>
+        <div id="student-user-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-whisper rounded-lg shadow-lg py-1 z-50 text-xs">
+          <a href="/ChangePassword" class="flex items-center gap-2 px-3 py-2 text-ink hover:bg-canvas">
+            <span class="material-symbols-outlined text-[16px] text-muted">lock_reset</span>
+            <span>Change Password</span>
+          </a>
+          <div class="border-t border-whisper my-1"></div>
+          <a href="/Logout" class="flex items-center gap-2 px-3 py-2 text-red-600 hover:bg-canvas">
+            <span class="material-symbols-outlined text-[16px]">logout</span>
+            <span>Log Out</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
 
-<h2>Courses</h2>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Course</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var c in Model.Courses)
-        {
-            <tr><td>@c.course_name</td><td>@c.status</td></tr>
-        }
-    </tbody>
-</table>
+  <!-- Sidebar: Student Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto pb-12">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Student Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="/Student/Dashboard">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Student/Profile">
+          <span class="material-symbols-outlined text-[19px]">person</span>
+          <span>Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Internships">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>Internships</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Student/MyApplications">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">send</span>
+            <span>My Applications</span>
+          </div>
+          <span class="font-mono text-xs text-muted bg-canvas border border-whisper px-1.5 py-0.5 rounded">@Model.Applications.Count</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Student/Notifications">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+        </a>
+      </nav>
+    </div>
+  </aside>
 
-<h2>Projects</h2>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Project</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var p in Model.Projects)
-        {
-            <tr><td>@p.project_title</td></tr>
-        }
-    </tbody>
-</table>
+  <!-- Main Content -->
+  <div class="pl-60 pt-14">
+    <main class="max-w-[1280px] mx-auto px-8 py-8 space-y-8">
+      <!-- Welcome Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-whisper">
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight text-ink">Welcome back, @firstName</h1>
+          @if (Model.Student != null)
+          {
+            <p class="text-sm text-muted mt-1">@Model.Student.major • Year @Model.Student.study_year • GPA <span class="font-mono font-semibold text-ink">@Model.Student.gpa</span></p>
+          }
+        </div>
+        <a href="/Internships" class="px-4 py-2 text-xs font-semibold bg-terracotta hover:bg-terracotta-hover text-white rounded-lg shadow-sm inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">work</span>
+          <span>Browse Internships</span>
+        </a>
+      </div>
+
+      <!-- KPI Cards -->
+      <section aria-label="Key Metrics Overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-muted uppercase tracking-wider">Active Applications</span>
+            <div class="w-8 h-8 rounded-lg bg-terracotta/10 flex items-center justify-center">
+              <span class="material-symbols-outlined text-terracotta text-[18px]">send</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold font-mono tabular-nums text-ink">@Model.Applications.Count</div>
+            <p class="text-xs text-muted mt-1">Applications submitted</p>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-muted uppercase tracking-wider">Open Internships</span>
+            <div class="w-8 h-8 rounded-lg bg-canvas border border-whisper flex items-center justify-center">
+              <span class="material-symbols-outlined text-ink text-[18px]">work</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold font-mono tabular-nums text-ink">@Model.Internships.Count</div>
+            <p class="text-xs text-muted mt-1">From approved Egyptian firms</p>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-muted uppercase tracking-wider">Upcoming Deadlines</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
+              <span class="material-symbols-outlined text-amber-700 text-[18px]">alarm</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold font-mono tabular-nums text-terracotta">@Model.Internships.Count</div>
+            <p class="text-xs text-muted mt-1">Open roles with deadlines</p>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold text-muted uppercase tracking-wider">Profile Skills</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+              <span class="material-symbols-outlined text-emerald-700 text-[18px]">verified</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold font-mono tabular-nums text-ink">@Model.Skills.Count</div>
+            <p class="text-xs text-muted mt-1">Based on your profile skills</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Content -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left 8 Cols -->
+        <div class="lg:col-span-8 flex flex-col gap-8">
+          <!-- Recommended Open Internships -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-whisper mb-5">
+              <div>
+                <h2 class="text-base font-bold text-ink">Matched Open Internships</h2>
+                <p class="text-xs text-muted mt-0.5">Open roles matched against your skills</p>
+              </div>
+              <a class="text-xs font-semibold text-terracotta hover:underline inline-flex items-center gap-1" href="/Internships">
+                <span>View Directory</span>
+                <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+              </a>
+            </div>
+
+            <div class="space-y-3.5">
+              @foreach (var i in Model.Internships)
+              {
+                <div class="p-4 rounded-xl border border-whisper bg-canvas flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div class="flex items-start gap-3.5 min-w-0">
+                    <div class="w-10 h-10 rounded-lg bg-white border border-whisper flex items-center justify-center font-bold text-sm text-ink shrink-0 font-mono">@CompanyInitials((string)i.company_name)</div>
+                    <div class="space-y-1 min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-sm text-ink">@i.company_name</span>
+                        <span class="text-xs font-mono font-semibold text-terracotta bg-white px-2 py-0.5 rounded border border-whisper">@i.field</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Deadline @DeadlineStr(i)</span>
+                      </div>
+                      <h3 class="text-sm font-semibold text-ink">@i.position_title</h3>
+                      <p class="text-xs text-muted font-mono">@i.locations • @i.duration</p>
+                    </div>
+                  </div>
+                  <a href="/Internships" class="px-4 py-2 text-xs font-semibold bg-terracotta text-white rounded-lg hover:bg-terracotta-hover transition-colors shadow-sm shrink-0 text-center">Apply</a>
+                </div>
+              }
+              @if (Model.Internships.Count == 0)
+              {
+                <p class="text-xs text-muted text-center py-4">No open internships right now.</p>
+              }
+            </div>
+          </section>
+
+          <!-- Application Status Log -->
+          <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-whisper mb-4">
+              <div>
+                <h2 class="text-base font-bold text-ink">Application Status Log</h2>
+                <p class="text-xs text-muted mt-0.5">Your recent internship applications</p>
+              </div>
+              <a class="text-xs font-semibold text-terracotta hover:underline inline-flex items-center gap-1" href="/Student/MyApplications">
+                <span>View All (@Model.Applications.Count)</span>
+                <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+              </a>
+            </div>
+            <div class="divide-y divide-whisper">
+              @foreach (var a in Model.Applications)
+              {
+                var matched = Model.Internships.FirstOrDefault(x => (int)x.internshipid == (int)a.internshipid);
+                var compName = matched != null ? (string)matched.company_name : $"Internship #{a.internshipid}";
+                var roleName = matched != null ? (string)matched.position_title : "";
+                var locName = matched != null ? (string)matched.locations : "";
+                <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-zinc-100 border border-whisper flex items-center justify-center font-bold text-xs text-ink shrink-0 font-mono">@CompanyInitials(compName)</div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-ink">@compName</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold font-mono bg-terracotta-subtle text-terracotta border border-terracotta/20">@a.current_status</span>
+                      </div>
+                      <p class="text-xs text-muted mt-0.5">@roleName@if (!string.IsNullOrEmpty(locName)) { <text> • @locName</text> }</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-mono text-muted">Submitted @SubmittedStr(a)</span>
+                </div>
+              }
+              @if (Model.Applications.Count == 0)
+              {
+                <p class="text-xs text-muted text-center py-4">No applications yet.</p>
+              }
+            </div>
+          </section>
+        </div>
+
+        <!-- Right 4 Cols -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+          <section class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between pb-3.5 border-b border-whisper mb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-terracotta text-[18px]">notification_important</span>
+                <h3 class="text-sm font-bold text-ink">Upcoming Deadlines</h3>
+              </div>
+              <span class="text-xs font-mono font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">@Model.Internships.Count Open</span>
+            </div>
+            <div class="space-y-3">
+              @foreach (var i in Model.Internships.Take(3))
+              {
+                <div class="p-3.5 rounded-lg bg-canvas border border-whisper space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-xs font-semibold text-ink">@i.company_name — @i.position_title</span>
+                    <span class="text-[10px] font-mono font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded shrink-0">@DeadlineStr(i)</span>
+                  </div>
+                  <p class="text-[11px] text-muted font-mono">@i.locations • @i.duration</p>
+                </div>
+              }
+              @if (Model.Internships.Count == 0)
+              {
+                <p class="text-xs text-muted">No open deadlines.</p>
+              }
+            </div>
+          </section>
+
+          <section class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+            <h3 class="text-sm font-bold text-ink mb-3">Quick Links</h3>
+            <div class="space-y-2">
+              <a href="/Student/Profile" class="w-full px-3.5 py-2.5 rounded-lg border border-whisper bg-canvas hover:bg-zinc-100 text-xs font-medium text-ink flex items-center justify-between transition-colors">
+                <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px] text-terracotta">person</span><span>Update Skills &amp; Courses</span></span>
+                <span class="material-symbols-outlined text-[16px] text-muted">chevron_right</span>
+              </a>
+              <a href="/Internships" class="w-full px-3.5 py-2.5 rounded-lg border border-whisper bg-canvas hover:bg-zinc-100 text-xs font-medium text-ink flex items-center justify-between transition-colors">
+                <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px] text-muted">work</span><span>Explore Open Internships</span></span>
+                <span class="material-symbols-outlined text-[16px] text-muted">chevron_right</span>
+              </a>
+              <a href="/Student/MyApplications" class="w-full px-3.5 py-2.5 rounded-lg border border-whisper bg-canvas hover:bg-zinc-100 text-xs font-medium text-ink flex items-center justify-between transition-colors">
+                <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px] text-muted">send</span><span>Track My Applications</span></span>
+                <span class="material-symbols-outlined text-[16px] text-muted">chevron_right</span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Profile Overview: Skills / Courses / Projects / Goals -->
+      <section aria-label="Profile Overview" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-ink pb-3 border-b border-whisper mb-3">Skills</h3>
+          @if (Model.Skills.Count == 0) { <p class="text-xs text-muted">No skills yet.</p> }
+          <ul class="space-y-2">
+            @foreach (var s in Model.Skills)
+            {
+              <li class="flex items-center justify-between gap-2 text-xs"><span class="font-semibold text-ink">@s.skill_name</span><span class="font-mono text-[11px] font-semibold text-terracotta bg-terracotta-subtle border border-terracotta/20 px-2 py-0.5 rounded">@s.SkillProficiency</span></li>
+            }
+          </ul>
+        </div>
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-ink pb-3 border-b border-whisper mb-3">Courses</h3>
+          @if (Model.Courses.Count == 0) { <p class="text-xs text-muted">No courses yet.</p> }
+          <ul class="space-y-2">
+            @foreach (var c in Model.Courses)
+            {
+              <li class="flex items-center justify-between gap-2 text-xs"><span class="text-ink">@c.course_name</span><span class="font-mono text-[11px] text-muted">@c.status</span></li>
+            }
+          </ul>
+        </div>
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-ink pb-3 border-b border-whisper mb-3">Projects</h3>
+          @if (Model.Projects.Count == 0) { <p class="text-xs text-muted">No projects yet.</p> }
+          <ul class="space-y-2">
+            @foreach (var p in Model.Projects)
+            {
+              <li class="text-xs text-ink">@p.project_title</li>
+            }
+          </ul>
+        </div>
+        <div class="bg-surface border border-whisper rounded-xl p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-ink pb-3 border-b border-whisper mb-3">Career Goals</h3>
+          @if (Model.Goals.Count == 0) { <p class="text-xs text-muted">No goals yet.</p> }
+          <ul class="space-y-2">
+            @foreach (var g in Model.Goals)
+            {
+              <li class="text-xs text-ink leading-relaxed">@g.goal_description</li>
+            }
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+</body></html>

@@ -1,29 +1,262 @@
 @page
 @model CareerPath.Models.RecruiterCompanyProfileModel
 @{
-    ViewData["Title"] = "Company Profile";
-}
-<h1>Company Profile</h1>
-@if (Model.Company != null)
-{
-    <h2>@Model.Company.company_name</h2>
-    <table class="table table-striped">
-        <tbody>
-            <tr><th>Industry</th><td>@Model.Company.industry</td></tr>
-            <tr><th>Approval Status</th><td>@Model.Company.approval_status</td></tr>
-            <tr><th>Website</th><td>@Model.Company.website</td></tr>
-        </tbody>
-    </table>
-}
-<h2>Representatives</h2>
-<table class="table table-striped">
-    <thead>
-        <tr><th>Rep ID</th><th>Name</th><th>Email</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model.Reps)
+    Layout = null;
+    var displayName = User.Identity?.Name ?? "Recruiter";
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p.Length > 0 ? p[0].ToString().ToUpperInvariant() : ""));
+    string DeadlineStr(dynamic i)
+    {
+        var s = "";
+        try { s = ((DateTime)i.deadline).ToString("yyyy-MM-dd"); } catch { try { s = i.deadline?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string DateTimeStr(dynamic v)
+    {
+        var s = "";
+        try { s = ((DateTime)v).ToString("yyyy-MM-dd HH:mm"); } catch { try { s = v?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string StatusBadgeClass(string? status)
+    {
+        return status switch
         {
-            <tr><td>@r.repid</td><td>@r.name</td><td>@r.email</td></tr>
+            "Open" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+            "Closed" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200",
+            "Accepted" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+            "Rejected" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-red-50 text-red-700 border border-red-200",
+            "Under Review" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200",
+            "Withdrawn" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-muted border-zinc-200",
+            _ => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200"
+        };
+    }
+    var companyName = "";
+    var companyIndustry = "";
+    var companyWebsite = "";
+    var approvalStatus = "";
+    var companyInitials = "?";
+    if (Model.Company != null)
+    {
+        try { companyName = (string)Model.Company.company_name; } catch { }
+        try { companyIndustry = (string)Model.Company.industry; } catch { }
+        try { companyWebsite = (string)Model.Company.website; } catch { }
+        try { approvalStatus = (string)Model.Company.approval_status; } catch { }
+        if (!string.IsNullOrWhiteSpace(companyName))
+        {
+            companyInitials = string.Concat(companyName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0].ToString().ToUpperInvariant()));
         }
-    </tbody>
-</table>
+    }
+    var badgeClass = approvalStatus == "Approved"
+        ? "px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5"
+        : approvalStatus == "Pending"
+            ? "px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1.5"
+            : "px-3 py-1 rounded-full text-xs font-mono font-semibold bg-red-50 text-red-700 border border-red-200 inline-flex items-center gap-1.5";
+    var badgeIcon = approvalStatus == "Approved" ? "verified" : approvalStatus == "Pending" ? "hourglass_top" : "cancel";
+}
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Company Profile — Recruiter Portal — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="/Recruiter/Dashboard">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search postings, applicants..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='/Recruiter/Notifications'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">@initials</div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">@User.Identity?.Name</span>
+          <span class="text-[11px] text-muted leading-tight">Company Representative</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar: Recruiter Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Recruiter Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/Dashboard">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="/Recruiter/CompanyProfile">
+          <span class="material-symbols-outlined text-[19px]">apartment</span>
+          <span>Company Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/MyPostings">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>My Postings</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/MyPostings">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">groups</span>
+            <span>Applicants</span>
+          </div>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/Notifications">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  
+  <div class="pl-60 pt-14">
+    <main class="max-w-[960px] mx-auto px-8 py-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-whisper">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-ink">Company Profile</h1>
+          <p class="text-sm text-muted mt-1">Your organization&#39;s details and approval status.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="@badgeClass">
+            <span class="material-symbols-outlined text-[15px]">@badgeIcon</span>
+            <span>ApprovalStatus: @approvalStatus</span>
+          </span>
+        </div>
+      </div>
+
+      @if (approvalStatus != "Approved" && Model.Company != null)
+      {
+        <div class="p-4 rounded-xl @(approvalStatus == "Pending" ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-red-50 border-red-200 text-red-900") border flex items-start gap-3 text-xs" role="alert">
+          <span class="material-symbols-outlined text-[20px] shrink-0">warning</span>
+          <div>
+            <div class="font-semibold text-sm">Internship posting is disabled</div>
+            <p class="mt-0.5">Your company approval status is @approvalStatus. An administrator must approve your company before you can create or publish internship postings.</p>
+          </div>
+        </div>
+      }
+
+      <section class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-6">
+        <div class="flex items-center justify-between pb-4 border-b border-whisper">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-canvas border border-whisper flex items-center justify-center font-mono font-bold text-sm text-ink">@companyInitials</div>
+            <div>
+              <h2 class="text-base font-bold text-ink">@companyName</h2>
+              <p class="text-xs text-muted">Representative: @User.Identity?.Name</p>
+            </div>
+          </div>
+        </div>
+
+        @if (Model.Company == null)
+        {
+          <p class="text-xs text-muted">No company profile found for your account.</p>
+        }
+        else
+        {
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-ink">CompanyName</label>
+                <div class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink">@companyName</div>
+              </div>
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-ink">Industry</label>
+                <div class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink">@companyIndustry</div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-medium text-ink">Website</label>
+              <div class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm font-mono text-ink">@companyWebsite</div>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-medium text-ink">ApprovalStatus</label>
+              <div class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink">@approvalStatus</div>
+            </div>
+          </div>
+        }
+
+        <div class="space-y-3 pt-4 border-t border-whisper">
+          <h3 class="text-xs font-semibold text-ink uppercase tracking-wider">Company Representatives</h3>
+          @if (Model.Reps.Count == 0)
+          {
+            <p class="text-xs text-muted">No representatives listed.</p>
+          }
+          else
+          {
+            <ul class="space-y-2 text-xs text-ink">
+              @foreach (var r in Model.Reps)
+              {
+                <li class="flex items-center justify-between px-3.5 py-2 rounded-lg border border-whisper bg-canvas">
+                  <span class="font-medium">Representative #@r.repid</span>
+                  <span class="font-mono text-muted">User ID #@r.userid</span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+    </main>
+  </div>
+
+</body></html>

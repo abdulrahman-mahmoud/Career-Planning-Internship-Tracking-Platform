@@ -1,0 +1,279 @@
+@page
+@model CareerPath.Models.RecruiterCreateEditPostingModel
+@{
+    Layout = null;
+    var displayName = User.Identity?.Name ?? "Recruiter";
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p.Length > 0 ? p[0].ToString().ToUpperInvariant() : ""));
+    string DeadlineStr(dynamic i)
+    {
+        var s = "";
+        try { s = ((DateTime)i.deadline).ToString("yyyy-MM-dd"); } catch { try { s = i.deadline?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string DateTimeStr(dynamic v)
+    {
+        var s = "";
+        try { s = ((DateTime)v).ToString("yyyy-MM-dd HH:mm"); } catch { try { s = v?.ToString() ?? ""; } catch { } }
+        return s;
+    }
+    string StatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "Open" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+            "Closed" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200",
+            "Accepted" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200",
+            "Rejected" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-red-50 text-red-700 border border-red-200",
+            "Under Review" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200",
+            "Withdrawn" => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-muted border-zinc-200",
+            _ => "px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200"
+        };
+    }
+    var isEditing = Model.Internship != null;
+    var deadlineVal = "";
+    if (isEditing) { try { deadlineVal = ((DateTime)Model.Internship.deadline).ToString("yyyy-MM-dd"); } catch { } }
+    var currentStatus = isEditing ? (string)Model.Internship.status : "Open";
+}
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_dashboard" name="shell-type">
+  <title>Create / Edit Posting — Recruiter Portal — CareerPath</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            muted: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-whisper z-50 flex items-center justify-between px-6">
+    <div class="flex items-center gap-8">
+      <a class="flex items-center gap-2.5" href="/Recruiter/Dashboard">
+        <span class="w-6 h-6 rounded bg-terracotta text-white flex items-center justify-center font-bold text-xs tracking-tight">CP</span>
+        <span class="font-semibold text-[15px] tracking-tight text-ink">CareerPath</span>
+      </a>
+      <div class="relative hidden md:block w-72">
+        <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
+          <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search postings, applicants..." type="text">
+          <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button aria-label="Notifications" onclick="window.location.href='/Recruiter/Notifications'" class="relative p-1.5 rounded text-muted hover:text-ink hover:bg-canvas transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-terracotta"></span>
+      </button>
+      <div class="h-4 w-px bg-whisper"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-terracotta/10 text-terracotta border border-terracotta/20 flex items-center justify-center font-mono text-xs font-semibold">@initials</div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">@User.Identity?.Name</span>
+          <span class="text-[11px] text-muted leading-tight">Company Representative</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar: Recruiter Portal -->
+  <aside class="fixed left-0 top-14 bottom-0 w-60 bg-surface border-r border-whisper z-40 overflow-y-auto">
+    <div class="p-4">
+      <div class="px-2.5 pb-2 text-[11px] font-semibold text-muted uppercase tracking-wider">Recruiter Portal</div>
+      <nav class="flex flex-col gap-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/Dashboard">
+          <span class="material-symbols-outlined text-[19px]">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/CompanyProfile">
+          <span class="material-symbols-outlined text-[19px]">apartment</span>
+          <span>Company Profile</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 text-sm font-semibold text-terracotta bg-terracotta/10 rounded transition-colors" href="/Recruiter/MyPostings">
+          <span class="material-symbols-outlined text-[19px]">work</span>
+          <span>My Postings</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/MyPostings">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">groups</span>
+            <span>Applicants</span>
+          </div>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-canvas transition-colors rounded" href="/Recruiter/Notifications">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span>Notifications</span>
+          </div>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  
+  <div class="pl-60 pt-14">
+    <main class="max-w-[960px] mx-auto px-8 py-8 space-y-6">
+      <div class="flex items-center justify-between pb-4 border-b border-whisper">
+        <div class="space-y-1">
+          <a href="/Recruiter/MyPostings" class="text-xs font-medium text-muted hover:text-ink inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+            <span>Back to My Postings</span>
+          </a>
+          <h1 class="text-2xl font-bold tracking-tight text-ink">@(isEditing ? "Edit Posting" : "Create Posting")</h1>
+        </div>
+      </div>
+
+      <form method="post" asp-page-handler="Save" class="bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-5">
+        @if (Model.Error != null)
+        {
+          <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800 font-medium flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px]">error</span>
+            <span>@Model.Error</span>
+          </div>
+        }
+        @if (isEditing)
+        {
+          <input type="hidden" name="internshipId" value="@Model.Internship.internshipid">
+        }
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-title">Position Title</label>
+            <input id="p-title" name="positionTitle" type="text" required value="@(isEditing ? (string)Model.Internship.position_title : "")" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-field">Field</label>
+            <input id="p-field" name="field" type="text" value="@(isEditing ? (string)Model.Internship.field : "")" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-location">Location</label>
+            <input id="p-location" name="locations" type="text" value="@(isEditing ? (string)Model.Internship.locations : "")" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-duration">Duration</label>
+            <input id="p-duration" name="duration" type="number" required value="@(isEditing ? (object)Model.Internship.duration : "")" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm font-mono text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-deadline">Deadline</label>
+            <input id="p-deadline" name="deadline" type="date" required value="@deadlineVal" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm font-mono text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-ink" for="p-status">Status</label>
+            <select id="p-status" name="status" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <option value="Open" selected="@(currentStatus == "Open" ? "selected" : null)">Open</option>
+              <option value="Closed" selected="@(currentStatus == "Closed" ? "selected" : null)">Closed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-ink" for="p-desc">Description</label>
+          <textarea id="p-desc" name="description" rows="4" class="w-full px-3.5 py-2 rounded-lg border border-whisper bg-canvas text-sm text-ink focus:outline-none focus:border-terracotta focus:ring-1 focus:ring-terracotta">@(isEditing ? (string)Model.Internship.description : "")</textarea>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-whisper">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-medium text-ink" for="skill-search">Required Skills (Select from reference list)</label>
+            <span id="selected-skill-count" class="text-[11px] font-mono text-muted">@Model.SelectedSkillIds.Count selected</span>
+          </div>
+          <div class="relative">
+            <div class="flex items-center bg-canvas border border-whisper rounded-lg px-3 py-2 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta">
+              <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
+              <input id="skill-search" type="text" placeholder="Search skills (e.g. Python, PostgreSQL, Docker)..." class="w-full bg-transparent border-0 p-0 text-sm text-ink placeholder:text-muted focus:outline-none">
+            </div>
+          </div>
+          <div id="skill-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
+            @foreach (var s in Model.Skills)
+            {
+              <label class="skill-option flex items-center gap-2.5 px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink cursor-pointer hover:border-terracotta" data-name="@s.skill_name">
+                <input type="checkbox" name="skillIds" value="@s.skillid" checked="@(Model.SelectedSkillIds.Contains((int)s.skillid) ? "checked" : null)" class="skill-checkbox rounded border-whisper text-terracotta focus:ring-terracotta">
+                <span class="font-medium">@s.skill_name</span>
+                <span class="text-muted font-mono">(@s.skill_type)</span>
+              </label>
+            }
+            @if (Model.Skills.Count == 0)
+            {
+              <p class="text-xs text-muted">No skills available.</p>
+            }
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-whisper flex items-center justify-end gap-3">
+          <a href="/Recruiter/MyPostings" class="px-4 py-2 rounded-lg border border-whisper bg-surface hover:bg-canvas text-xs font-semibold text-ink">Cancel</a>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold shadow-sm transition-colors">
+            Save Posting
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    var search = document.getElementById('skill-search');
+    if (search) {
+      search.addEventListener('input', function () {
+        var q = search.value.toLowerCase().trim();
+        document.querySelectorAll('.skill-option').forEach(function (el) {
+          var name = (el.getAttribute('data-name') || '').toLowerCase();
+          el.style.display = (!q || name.indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+    }
+    function updateSkillCount() {
+      var n = document.querySelectorAll('.skill-checkbox:checked').length;
+      var c = document.getElementById('selected-skill-count');
+      if (c) c.textContent = n + ' selected';
+    }
+    document.querySelectorAll('.skill-checkbox').forEach(function (cb) { cb.addEventListener('change', updateSkillCount); });
+    updateSkillCount();
+  </script>
+
+</body></html>

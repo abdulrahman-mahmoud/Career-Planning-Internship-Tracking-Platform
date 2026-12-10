@@ -1,0 +1,126 @@
+@page
+@{
+    Layout = null;
+}
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="web_blank" name="shell-type">
+  <title>CareerPath — Account Suspended</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    @@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAF9;
+        color: #18181B;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#FAFAF9",
+            surface: "#FFFFFF",
+            ink: "#18181B",
+            steel: "#71717A",
+            whisper: "#E4E4E7",
+            terracotta: {
+              DEFAULT: "#C8553D",
+              hover: "#B34731",
+              subtle: "#FDF4F2",
+              border: "#F3D2CA"
+            }
+          },
+          fontFamily: {
+            sans: ["Geist", "sans-serif"],
+            mono: ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-canvas min-h-[1024px] text-ink antialiased flex flex-col justify-between selection:bg-terracotta/10 selection:text-terracotta" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Minimal Brand Navigation Bar -->
+  <header class="w-full max-w-7xl mx-auto px-6 py-5 flex items-center justify-between border-b border-whisper">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded bg-terracotta text-white flex items-center justify-center font-bold text-sm tracking-tight shadow-sm">
+        CP
+      </div>
+      <div class="flex flex-col">
+        <span class="text-base font-semibold tracking-tight text-ink leading-tight">CareerPath</span>
+        <span class="text-[11px] font-mono uppercase tracking-wider text-steel">Internship Platform</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <a class="text-xs font-medium text-steel hover:text-ink transition-colors" href="/Login">Log in</a>
+    </div>
+  </header>
+
+  <!-- Centered Suspended Account Card -->
+  <main class="w-full max-w-7xl mx-auto px-6 py-12 flex-1 flex items-center justify-center">
+    <div class="w-full max-w-md">
+      <div class="bg-surface border border-whisper rounded-xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600">
+            <span class="material-symbols-outlined text-[22px]">block</span>
+          </div>
+          <span class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold uppercase bg-red-50 text-red-700 border border-red-200">
+            Suspended
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <h1 class="text-xl font-bold tracking-tight text-ink">Account Suspended</h1>
+          <p class="text-sm text-steel leading-relaxed">
+            Your account is suspended. Contact an administrator.
+          </p>
+        </div>
+
+        <div class="bg-canvas border border-whisper rounded-lg p-4 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-steel">AccountStatus</span>
+            <span class="font-mono font-semibold text-red-700">Suspended</span>
+          </div>
+        </div>
+
+        <a href="/Login" class="w-full py-2.5 px-4 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-sm font-semibold tracking-wide shadow-sm transition-all duration-150 flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>Return to Log In</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full border-t border-whisper bg-surface py-5 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-steel">
+      <div class="flex items-center gap-2">
+        <span class="font-mono">© 2026 CareerPath</span>
+        <span>•</span>
+        <span>Career Planning &amp; Internship Tracking</span>
+      </div>
+      <div class="flex items-center gap-1 text-ink font-mono text-[11px]">
+        <span class="material-symbols-outlined text-[14px] text-steel">language</span>
+        <span>EN</span>
+      </div>
+    </div>
+  </footer>
+
+
+</body></html>

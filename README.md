@@ -272,8 +272,8 @@ The written report (*Final ER Diagram and Schema Report*) is not committed to th
 | Layer | Technology |
 |---|---|
 | Database | Microsoft SQL Server (T-SQL) |
-| Backend | ASP.NET Core 10 – Razor Pages (C#) |
-| Frontend | Razor Pages, Bootstrap 5, jQuery Validation |
+| Backend | ASP.NET Core 10 – Razor Pages (C#), cookie authentication with PBKDF2 password hashing |
+| Frontend | The CareerPath HTML/Tailwind design integrated into Razor Pages (`MyWebApp/Pages/`), minimal UI JavaScript |
 | Data access | Dapper + Microsoft.Data.SqlClient (ADO.NET) |
 
 ## Getting Started
@@ -286,7 +286,14 @@ cd Career-Planning-Internship-Tracking-Platform
 dotnet run --project MyWebApp
 ```
 
-Then open <http://localhost:5125>. The ASP.NET Core app reads and writes the `CareerPath` database through the connection string in `MyWebApp/appsettings.json` (Dapper + Microsoft.Data.SqlClient). The schema and sample data are in [`sql/schema.sql`](sql/schema.sql), the query files are in [`sql/queries/`](sql/queries/), and the database backup is [`CareerPath.bak`](CareerPath.bak).
+Then open <http://localhost:5125> (you will be redirected to `/Login`). The app is a single unified ASP.NET Core application: the former `Frontend/` HTML prototypes have been integrated into the Razor pages in `MyWebApp/Pages/` and are served together with the backend — there is no separate static frontend or Cloudflare deployment anymore. The app reads and writes the `CareerPath` database through the `CareerPathDb` data layer (Dapper + Microsoft.Data.SqlClient). The schema is in [`SQL/CreateTables.sql`](SQL/CreateTables.sql), the sample data in [`SQL/InsertData.sql`](SQL/InsertData.sql), and the report queries in [`SQL/Queries/`](SQL/Queries/). To (re)create the database locally:
+
+```console
+sqlcmd -S . -E -C -i SQL/CreateTables.sql
+sqlcmd -S . -E -C -d CareerPath -i SQL/InsertData.sql
+```
+
+`appsettings.json` holds the container (`sa`) connection string; `appsettings.Development.json` overrides it with a trusted local connection under the same `CareerPath` key for local SQL Server development.
 
 ### Running the SQL Server instance
 
