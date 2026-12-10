@@ -17,7 +17,7 @@ SELECT
     a.userid,
     u.name,
     u.email
-FROM Adminstrator a
+FROM Administrator a
 JOIN Users u ON u.userid = a.userid
 ORDER BY a.adminid;
 

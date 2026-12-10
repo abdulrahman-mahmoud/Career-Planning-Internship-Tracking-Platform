@@ -43,8 +43,8 @@ create table Users (
 	accountstatus varchar(50) check (accountstatus in ('Active', 'Suspended', 'Pending'))
 );
 
--- Adminstrator entity
-create table Adminstrator (
+-- Administrator entity
+create table Administrator (
 	adminid int identity(1, 1) primary key,
 	userid int,
 	

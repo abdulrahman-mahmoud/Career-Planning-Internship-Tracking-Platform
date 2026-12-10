@@ -81,8 +81,8 @@ values
 	('Youssef Tawfik', 'student34@student.edu', 'pbkdf2$100000$TIymHHclic0neicdsUwMQQ==$k/z9T/E92HxiZqLO5sbUFXHSzbcy80bGNtatsqNJvJc=', 'Student', 'Active'),
 	('Amr Rashed', 'student35@student.edu', 'pbkdf2$100000$TIymHHclic0neicdsUwMQQ==$k/z9T/E92HxiZqLO5sbUFXHSzbcy80bGNtatsqNJvJc=', 'Student', 'Active');
 
--- 2. Adminstrator (links to userid 1, 2, 3)
-insert into Adminstrator (userid)
+-- 2. Administrator (links to userid 1, 2, 3)
+insert into Administrator (userid)
 values
 	(1),
 	(2),
