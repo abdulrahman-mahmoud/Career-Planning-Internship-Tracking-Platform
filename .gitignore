@@ -1,0 +1,16 @@
+# Build artifacts
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userprefs
+
+# NuGet
+project.lock.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Visual Studio
+.vs/
