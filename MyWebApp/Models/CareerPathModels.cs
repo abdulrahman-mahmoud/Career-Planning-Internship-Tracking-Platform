@@ -1007,6 +1007,27 @@ public class RecruiterCreateEditPostingModel : PageModel
             OnGet();
             return Page();
         }
+        if (dur <= 0)
+        {
+            Error = "Duration must be a positive number of months.";
+            OnGet();
+            return Page();
+        }
+        if (dl.Date < DateTime.Today)
+        {
+            bool unchangedDeadline = false;
+            if (int.TryParse(Request.Form["internshipId"].ToString(), out var existingId) && existingId > 0)
+            {
+                var existing = _db.GetInternshipById(existingId);
+                unchangedDeadline = existing != null && dl.Date == ((DateTime)existing.deadline).Date;
+            }
+            if (!unchangedDeadline)
+            {
+                Error = "Deadline cannot be in the past.";
+                OnGet();
+                return Page();
+            }
+        }
         string st = status == "Closed" ? "Closed" : "Open";
         int internshipId;
         if (int.TryParse(Request.Form["internshipId"].ToString(), out var eid) && eid > 0)
