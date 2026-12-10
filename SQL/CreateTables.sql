@@ -2,7 +2,7 @@
 -- CAREERPATH - TABLE CREATION
 -- database schema taken from notes.sql, same tables, columns, constraints
 -- and relationship order
--- to rebuild from scratch, first run: drop database CareerPath;
+-- safe to re-run: existing tables are dropped (in FK-safe order) and recreated
 --///////////////////////////////////////////////////////////////////////////
 
 -- create the database
@@ -11,6 +11,26 @@ if db_id('CareerPath') is null
 go
 
 use CareerPath;
+go
+
+-- drop existing tables first so the script is idempotent (children before parents)
+drop table if exists Requires;
+drop table if exists Demonstrates;
+drop table if exists Takes;
+drop table if exists HasSkill;
+drop table if exists AppNotification;
+drop table if exists ApplicationStatusHistory;
+drop table if exists Application;
+drop table if exists Project;
+drop table if exists CareerGoal;
+drop table if exists Internship;
+drop table if exists Course;
+drop table if exists Skill;
+drop table if exists CompanyRepresentative;
+drop table if exists Student;
+drop table if exists Administrator;
+drop table if exists Company;
+drop table if exists Users;
 go
 
 -- Users entity
