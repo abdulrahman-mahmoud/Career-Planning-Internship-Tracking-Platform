@@ -1,4 +1,12 @@
--- ALL QUERIES WILL BE USED IN THE APPLICATION
+--///////////////////////////////////////////////////////////////////////////
+-- CAREERPATH - ALL QUERIES USED IN THE APPLICATION
+-- Source: MyWebApp/Data/CareerPathDb.cs (Dapper + Microsoft.Data.SqlClient)
+-- Every SQL statement executed by the app, copied per data-access method.
+-- Parameters are the @named parameters passed by Dapper in the C# code.
+-- NOTE: methods that build SQL conditionally (search filters etc.) have
+-- their appended fragments joined here into one complete statement;
+-- in the app each AND ... fragment is only added when its filter is set.
+--///////////////////////////////////////////////////////////////////////////
 
 use CareerPath;
 go
@@ -61,7 +69,7 @@ SELECT historyid, applicationid, status, date_time_stamp FROM ApplicationStatusH
 -- ----------------------------------------------------------------------
 -- GetNotifications
 -- ----------------------------------------------------------------------
-SELECT notificationid, userid, messagetext, send_date_time FROM AppNotification WHERE userid = @userid ORDER BY send_date_time DESC, notificationid DESC;
+SELECT notificationid, userid, messagetext, send_date_time FROM AppNotification WHERE userid = @userid AND historyid IS NOT NULL ORDER BY send_date_time DESC, notificationid DESC;
 
 -- ----------------------------------------------------------------------
 -- GetCompanies
@@ -322,11 +330,13 @@ UPDATE Student SET major = @major, gpa = @gpa, study_year = @study_year, univers
 -- ----------------------------------------------------------------------
 -- AddStudentSkill
 -- ----------------------------------------------------------------------
+SELECT COUNT(*) AS c FROM HasSkill WHERE studentid = @studentid AND skillid = @skillid;
 INSERT INTO HasSkill (studentid, skillid, SkillProficiency) VALUES (@studentid, @skillid, @proficiency);
 
 -- ----------------------------------------------------------------------
 -- AddStudentCourse
 -- ----------------------------------------------------------------------
+SELECT COUNT(*) AS c FROM Takes WHERE studentid = @studentid AND courseid = @courseid;
 INSERT INTO Takes (studentid, courseid, status) VALUES (@studentid, @courseid, @status);
 
 -- ----------------------------------------------------------------------
@@ -339,3 +349,28 @@ INSERT INTO Project (studentid, project_title) VALUES (@studentid, @project_titl
 -- ----------------------------------------------------------------------
 INSERT INTO CareerGoal (studentid, goal_description) VALUES (@studentid, @goal_description); SELECT CAST(scope_identity() AS int);
 
+-- ----------------------------------------------------------------------
+-- GetBroadcastNotifications
+-- ----------------------------------------------------------------------
+SELECT n.notificationid, n.userid, n.messagetext, n.send_date_time, u.role FROM AppNotification n JOIN Users u ON u.userid = n.userid WHERE n.historyid IS NULL ORDER BY n.send_date_time DESC, n.notificationid DESC;
+
+-- ----------------------------------------------------------------------
+-- GetBroadcastRecipientIds
+-- ----------------------------------------------------------------------
+SELECT userid FROM Users WHERE role = 'Student' ORDER BY userid;
+SELECT userid FROM Users WHERE role = 'CompanyRep' ORDER BY userid;
+SELECT userid FROM Users WHERE role IN ('Student', 'CompanyRep') ORDER BY userid;
+
+-- ----------------------------------------------------------------------
+-- InsertBroadcastNotification
+-- ----------------------------------------------------------------------
+INSERT INTO AppNotification (historyid, userid, messagetext, send_date_time) VALUES (NULL, @userid, @message, @send_date_time);
+
+-- ----------------------------------------------------------------------
+-- DeleteBroadcastGroup
+-- ----------------------------------------------------------------------
+DELETE FROM AppNotification WHERE historyid IS NULL AND messagetext = @message AND send_date_time = @send_date_time;
+
+--///////////////////////////////////////////////////////////////////////////
+-- TOTAL: 65 data-access methods, 86 SQL statements
+--///////////////////////////////////////////////////////////////////////////
