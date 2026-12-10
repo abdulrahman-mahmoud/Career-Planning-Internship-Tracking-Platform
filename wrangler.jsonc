@@ -1,0 +1,30 @@
+/**
+ * Cloudflare Workers configuration for the CareerPath static prototype.
+ *
+ * Only the plain HTML/CSS/JS prototypes in `Frontend/` are deployed. The
+ * ASP.NET Core project in `MyWebApp/` needs a .NET host (IIS, Azure App
+ * Service, Render, a container, ...) and cannot run on Workers.
+ *
+ * `wrangler` serves this Worker as static assets only: there is no `main`
+ * entrypoint, so every request is answered directly from `Frontend/`.
+ *
+ *   npx wrangler dev      -> local preview on http://localhost:8787
+ *   npx wrangler deploy   -> publish to https://<name>.<subdomain>.workers.dev
+ */
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "careerpath",
+  "compatibility_date": "2026-12-10",
+
+  "assets": {
+    // The folder that contains index.html, 404.html and the page prototypes.
+    "directory": "./Frontend",
+
+    // `/admin_overview` -> admin_overview.html, and `/admin_overview.html`
+    // redirects to the cleaner extensionless URL.
+    "html_handling": "auto-trailing-slash",
+
+    // Serve Frontend/404.html for unknown paths instead of a bare 404.
+    "not_found_handling": "404-page"
+  }
+}

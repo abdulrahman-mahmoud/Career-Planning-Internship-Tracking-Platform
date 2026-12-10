@@ -194,6 +194,11 @@ test-results/
 .eslintcache
 .stylelintcache
 
+# Wrangler (Cloudflare Workers) local state and secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+
 # ---------------------------------------------------------------------------
 # Databases and editors' scratch files
 # ---------------------------------------------------------------------------
