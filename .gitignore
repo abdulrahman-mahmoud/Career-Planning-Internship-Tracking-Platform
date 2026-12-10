@@ -1,0 +1,235 @@
+# ---------------------------------------------------------------------------
+# CareerPath - shared .gitignore
+#
+# Applies to every contributor, on every OS and editor. Only source, docs and
+# the assets the app actually ships with are tracked; anything a tool
+# regenerates locally (build output, NuGet caches, IDE state, logs, secrets)
+# stays on the machine that produced it.
+#
+# Rule of thumb: if `git clean -xdf && dotnet run --project MyWebApp` can
+# recreate it, it does not belong in the repository.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# .NET build output
+# ---------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+build/
+artifacts/
+publish/
+out/
+TestResults/
+BenchmarkDotNet.Artifacts/
+
+# Compiler / MSBuild intermediates
+*.dll
+*.exe
+*.pdb
+*.mdb
+*.lib
+*.exp
+*.ilk
+*.obj
+*.o
+*.lo
+*.cache
+*.tlog
+*.lastbuildstate
+*.binlog
+*.buildlog
+*.fileListAbsolute.txt
+*.GeneratedMSBuildEditorConfig.editorconfig
+*.AssemblyInfo.cs
+*.AssemblyAttributes.cs
+*.csproj.CopyComplete
+*.csproj.FileListAbsolute.txt
+*.csproj.nuget.dgspec.json
+*.csproj.nuget.g.props
+*.csproj.nuget.g.targets
+*.Iscache.stamp
+*.RazorAssemblyInfo.cs
+
+# Keep shipped static assets that happen to match a pattern above
+!MyWebApp/wwwroot/lib/**/*.js
+!MyWebApp/wwwroot/lib/**/*.css
+
+# ---------------------------------------------------------------------------
+# NuGet
+# ---------------------------------------------------------------------------
+packages/
+*.nupkg
+*.snupkg
+!**/packages/build/
+project.assets.json
+project.nuget.cache
+project.lock.json
+*.nuget.props
+*.nuget.targets
+.nuget/
+*.PackageReferenceCache
+
+# ---------------------------------------------------------------------------
+# ASP.NET Core / local runtime data
+# ---------------------------------------------------------------------------
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.trn
+*.log
+logs/
+wwwroot/dist/
+App_Data/
+DataProtection-Keys/
+keys/
+*.pfx
+*.cer
+*.crt
+*.key
+*.pem
+
+# Local configuration and secrets (never commit credentials)
+appsettings.*.local.json
+appsettings.local.json
+*.secrets.json
+secrets.json
+.env
+.env.*
+!.env.example
+*.user
+*.userosscache
+*.sln.docstates
+
+# ---------------------------------------------------------------------------
+# Visual Studio
+# ---------------------------------------------------------------------------
+.vs/
+*.suo
+*.sdf
+*.opensdf
+*.user
+*.rsuser
+*.userprefs
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+.vscode-test/
+.nuget/
+msbuild.log
+msbuild.err
+msbuild.wrn
+*.ncb
+*.aps
+*.vcxproj*
+
+# ---------------------------------------------------------------------------
+# JetBrains Rider / IntelliJ
+# ---------------------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.idea_modules/
+*.DotSettings
+_ReSharper.Caches/
+*.GeneratedMSBuildEditorConfig.editorconfig
+
+# ---------------------------------------------------------------------------
+# Visual Studio Code
+# ---------------------------------------------------------------------------
+# Ignore personal workspace settings but share team-wide ones.
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+.history/
+*.code-workspace
+
+# ---------------------------------------------------------------------------
+# Node.js / frontend tooling (the static prototypes in Frontend/ need none,
+# but contributors often run a local server, formatter or bundler)
+# ---------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.yarn/
+.pnpm-store/
+.pnpm-debug.log*
+dist/
+build/
+.cache/
+.parcel-cache/
+.nyc_output/
+coverage/
+.lighthouseci/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+
+# ---------------------------------------------------------------------------
+# Databases and editors' scratch files
+# ---------------------------------------------------------------------------
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+*.orig
+*.rej
+*.part
+*.crdownload
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.stackdump
+.directory
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+*.lnk
+
+# ---------------------------------------------------------------------------
+# Misc
+# ---------------------------------------------------------------------------
+*.pid
+*.seed
+*.pid.lock
+*.gz
+*.zip
+*.7z
+!docs/**/*.png
+!docs/**/*.jpg
+!docs/**/*.svg
