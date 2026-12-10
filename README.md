@@ -214,7 +214,7 @@ erDiagram
 
 ### Application Status Lifecycle
 
-Every application opens with a `Submitted` history record, and every later change appends a new row. `Application.CurrentStatus` always mirrors the newest row. Withdrawal is a status, never a delete. The status values below are the examples from the report; the final set becomes a `CHECK` constraint in Phase 3.
+Every application opens with a `pending` history record, and every later change appends a new row. `Application.CurrentStatus` always mirrors the newest row. Withdrawal is a status, never a delete. The implemented status set (`pending`, `Under Review`, `Accepted`, `Rejected`, `Withdrawn`) is enforced by `CHECK` constraints on both `Application.CurrentStatus` and `ApplicationStatusHistory.Status`, and mirrored by whitelists in the page models.
 
 ```mermaid
 stateDiagram-v2
@@ -250,6 +250,9 @@ Each of these uses the two referenced identifiers as a composite primary key and
 - Reports and statistics (most requested skills, applicants per internship) are produced by queries, not by extra entities.
 - `AcademicDetails` (University, Major, GPA, StudyYear) is the only composite attribute, and it is flattened into `STUDENT` during mapping.
 - The model has no multivalued attributes and no n-ary relationships.
+- Implementation note: `APPLICATION_STATUS_HISTORY` is physically implemented with a surrogate `HistoryID` identity primary key (plus `ApplicationID` as a foreign key) instead of the composite weak-entity key above; this keeps `NOTIFICATION`'s foreign key to a single column. Its history is still one row per status change, keyed by application.
+- Implementation note: status-typed columns (`Users.Role`, `Users.AccountStatus`, `Company.ApprovalStatus`, `Internship.Status`, application statuses) carry `CHECK` constraints with the exact value sets enforced by the application.
+- Implementation note: `CreateTables.sql` is safe to re-run — it drops the existing tables (in FK-safe order) before recreating them, so the resulting schema is always identical.
 
 ## Relational Schema
 
