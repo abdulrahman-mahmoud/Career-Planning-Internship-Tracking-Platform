@@ -19,8 +19,8 @@ create table Users (
 	name varchar(50) not null,
 	email varchar(255) unique not null,
 	password varchar(255) not null, -- varchar(255) because passwords will be stored as hashes
-	role varchar(50),
-	accountstatus varchar(50)
+	role varchar(50) check (role in ('Admin', 'CompanyRep', 'Student')),
+	accountstatus varchar(50) check (accountstatus in ('Active', 'Suspended', 'Pending'))
 );
 
 -- Adminstrator entity
@@ -36,7 +36,7 @@ create table Company (
 	companyid int identity(1,1) primary key,
 	company_name varchar(50) not null unique,
 	industry varchar(100) not null,
-	approval_status varchar(20) not null default 'Pending',
+	approval_status varchar(20) not null default 'Pending' check (approval_status in ('Approved', 'Rejected', 'Pending')),
 	website varchar(255)
 );
 
@@ -85,9 +85,9 @@ create table Internship (
 	field varchar(75),
 	locations varchar(100),
 	deadline date not null,
-	status varchar(20) not null,
+	status varchar(20) not null check (status in ('Open', 'Closed')),
 	description varchar(1000),
-	duration int not null
+	duration int not null check (duration > 0)
 );
 
 -- Application entity
@@ -102,7 +102,7 @@ create table Application (
 
 	submitted_at datetime2 not null default getdate(),
 	cover_letter varchar(1000),
-	current_status varchar(20) not null default 'pending',
+	current_status varchar(20) not null default 'pending' check (current_status in ('pending', 'Under Review', 'Accepted', 'Rejected', 'Withdrawn')),
 
 	unique (studentid, internshipid) -- means the same student cant apply for the same internship twice
 );
@@ -138,7 +138,7 @@ create table ApplicationStatusHistory (
 	foreign key (applicationid) references Application(applicationid),
 
 	date_time_stamp datetime2 not null default getdate(),
-	status varchar(20) not null
+	status varchar(20) not null check (status in ('pending', 'Under Review', 'Accepted', 'Rejected', 'Withdrawn'))
 );
 
 -- Notification entity
