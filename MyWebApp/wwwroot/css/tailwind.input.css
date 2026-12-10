@@ -1,0 +1,34 @@
+/* Local Tailwind v4 build — replaces the CDN script.
+   Regenerate with the @tailwindcss/cli package installed:
+   npx @tailwindcss/cli@4 -i MyWebApp/wwwroot/css/tailwind.input.css -o MyWebApp/wwwroot/css/tailwind.css --minify
+   (run from a directory where the tailwindcss package resolves; @source below scans the Razor pages). */
+@import "tailwindcss";
+
+@source "../../Pages/**/*.cshtml";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-canvas: #FAFAF9;
+  --color-surface: #FFFFFF;
+  --color-ink: #18181B;
+  --color-steel: #71717A;
+  --color-muted: #71717A;
+  --color-whisper: #E4E4E7;
+  --color-terracotta: #C8553D;
+  --color-terracotta-hover: #B34731;
+  --color-terracotta-subtle: #FDF4F2;
+  --color-terracotta-border: #F3D2CA;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #FAFAF9;
+  color: #18181B;
+  font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+}
+body { overscroll-behavior: none; }
+::-webkit-scrollbar { display: none; }

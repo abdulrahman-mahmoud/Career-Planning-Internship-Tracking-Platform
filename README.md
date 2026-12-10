@@ -273,7 +273,7 @@ The written report (*Final ER Diagram and Schema Report*) is not committed to th
 |---|---|
 | Database | Microsoft SQL Server (T-SQL) |
 | Backend | ASP.NET Core 10 – Razor Pages (C#), cookie authentication with PBKDF2 password hashing |
-| Frontend | The CareerPath HTML/Tailwind design integrated into Razor Pages (`MyWebApp/Pages/`), minimal UI JavaScript |
+| Frontend | The CareerPath HTML/Tailwind design integrated into Razor Pages (`MyWebApp/Pages/`), locally bundled Tailwind CSS (`wwwroot/css/tailwind.css`, generated from `tailwind.input.css` — no CDN), minimal UI JavaScript |
 | Data access | Dapper + Microsoft.Data.SqlClient (ADO.NET) |
 
 ## Getting Started

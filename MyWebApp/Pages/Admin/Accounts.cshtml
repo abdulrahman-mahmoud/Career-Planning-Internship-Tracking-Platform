@@ -23,32 +23,7 @@
   <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            canvas: "#FAFAF9",
-            surface: "#FFFFFF",
-            ink: "#18181B",
-            muted: "#71717A",
-            whisper: "#E4E4E7",
-            terracotta: {
-              DEFAULT: "#C8553D",
-              hover: "#B34731",
-              subtle: "#FDF4F2"
-            }
-          },
-          fontFamily: {
-            sans: ["Geist", "sans-serif"],
-            mono: ["Geist Mono", "monospace"]
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="~/css/tailwind.css">
   <style>
     @@layer base {
       html, body {
@@ -78,7 +53,7 @@
       <div class="relative hidden md:block w-72">
         <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
           <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
-          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search users, companies, postings..." type="text">
+          <form method="get" action="/Admin/Accounts" class="flex-1 flex"><input name="search" class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none" placeholder="Search users, companies, postings..." type="text"></form>
           <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
         </div>
       </div>
@@ -161,7 +136,7 @@
           <p class="text-sm text-muted mt-1">Search all CareerPath user accounts and manage Active or Suspended status.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <input id="acc-search" type="text" placeholder="Search name or email..." oninput="renderAccounts()" class="w-60 px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs text-ink placeholder:text-muted focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+          <form method="get" action="/Admin/Accounts" class="flex-1 flex"><input name="search" id="acc-search" type="text" placeholder="Search name or email..." oninput="renderAccounts()" class="w-60 px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs text-ink placeholder:text-muted focus:border-terracotta focus:ring-1 focus:ring-terracotta"></form>
           <select id="acc-role" onchange="renderAccounts()" class="px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
             <option value="All">All Roles</option>
             <option value="Student">Student</option>

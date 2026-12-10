@@ -27,33 +27,7 @@
       display: none;
     }
   </style>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            canvas: "#FAFAF9",
-            surface: "#FFFFFF",
-            ink: "#18181B",
-            steel: "#71717A",
-            whisper: "#E4E4E7",
-            terracotta: {
-              DEFAULT: "#C8553D",
-              hover: "#B34731",
-              subtle: "#FDF4F2",
-              border: "#F3D2CA"
-            }
-          },
-          fontFamily: {
-            sans: ["Geist", "sans-serif"],
-            mono: ["Geist Mono", "monospace"]
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="~/css/tailwind.css">
 </head>
 <body class="bg-canvas min-h-[1024px] text-ink antialiased flex flex-col justify-between selection:bg-terracotta/10 selection:text-terracotta" data-stitch-vh="min-h-[1024px]===min-h-screen">
   <!-- Minimal Brand Navigation Bar -->

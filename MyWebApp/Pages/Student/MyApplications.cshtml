@@ -14,32 +14,7 @@
   <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            canvas: "#FAFAF9",
-            surface: "#FFFFFF",
-            ink: "#18181B",
-            muted: "#71717A",
-            whisper: "#E4E4E7",
-            terracotta: {
-              DEFAULT: "#C8553D",
-              hover: "#B34731",
-              subtle: "#FDF4F2"
-            }
-          },
-          fontFamily: {
-            sans: ["Geist", "sans-serif"],
-            mono: ["Geist Mono", "monospace"]
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="~/css/tailwind.css">
   <style>
     @@layer base {
       html, body {
@@ -69,7 +44,7 @@
       <div class="relative hidden md:block w-72">
         <div class="flex items-center bg-canvas border border-whisper rounded px-2.5 py-1.5 focus-within:border-terracotta focus-within:ring-1 focus-within:ring-terracotta transition-colors">
           <span class="material-symbols-outlined text-muted text-[17px] mr-2">search</span>
-          <input class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" placeholder="Search internships, companies..." type="text">
+          <form method="get" action="/Internships" class="flex-1 flex"><input name="search" class="w-full bg-transparent border-0 p-0 text-ink text-sm placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" placeholder="Search internships, companies..." type="text"></form>
           <kbd class="text-[10px] font-mono text-muted bg-surface border border-whisper px-1.5 py-0.5 rounded">⌘K</kbd>
         </div>
       </div>
@@ -168,7 +143,8 @@
                   <div class="flex items-start gap-3.5">
                     <div class="w-10 h-10 rounded-lg border border-whisper bg-canvas flex items-center justify-center font-mono font-semibold text-sm text-ink shrink-0">#@a.internshipid</div>
                     <div>
-                      <div class="font-semibold text-sm text-ink">Internship #@a.internshipid</div>
+                      <div class="font-semibold text-sm text-ink">@a.position_title</div>
+                      <div class="text-[11px] text-muted">@a.company_name</div>
                       <div class="text-[11px] font-mono text-muted mt-1">SubmittedAt: @a.submitted_at</div>
                     </div>
                   </div>
@@ -187,7 +163,7 @@
               <div class="app-detail bg-surface border border-whisper rounded-xl p-6 shadow-sm space-y-5" data-app-detail="@a.applicationid" style="display:none">
                 <div class="flex items-start justify-between gap-3 pb-4 border-b border-whisper">
                   <div>
-                    <div class="text-xs font-mono text-muted">Internship #@a.internshipid</div>
+                    <div class="text-xs font-mono text-muted">@a.position_title • @a.company_name</div>
                     <h2 class="text-lg font-bold text-ink">Application #@a.applicationid</h2>
                   </div>
                   <span class="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-terracotta-subtle text-terracotta border border-terracotta/20">@a.current_status</span>
