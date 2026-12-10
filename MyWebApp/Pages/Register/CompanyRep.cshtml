@@ -1,0 +1,41 @@
+@page
+@model CareerPath.Models.CompanyRepRegisterModel
+@{
+    ViewData["Title"] = "Company Representative Sign Up";
+}
+<h1>Company Representative Sign Up</h1>
+<form method="post">
+    <div class="mb-3">
+        <label class="form-label">Name</label>
+        <input class="form-control" type="text" name="Name" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" type="email" name="Email" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control" type="password" name="Password" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Confirm password</label>
+        <input class="form-control" type="password" name="ConfirmPassword" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Company name</label>
+        <input class="form-control" type="text" name="CompanyName" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Industry</label>
+        <input class="form-control" type="text" name="Industry" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Website</label>
+        <input class="form-control" type="text" name="Website" />
+    </div>
+    <button type="submit" class="btn btn-primary">Sign up</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}

@@ -1,0 +1,45 @@
+@page
+@model CareerPath.Models.AdminOverviewModel
+@{
+    ViewData["Title"] = "Admin Overview";
+}
+<h1>Admin Overview</h1>
+
+<h2>Users by role</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Role</th><th>Count</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model.UserRoleCounts)
+        {
+            <tr><td>@r.role</td><td>@r.user_count</td></tr>
+        }
+    </tbody>
+</table>
+
+<h2>Users by account status</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Status</th><th>Count</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model.AccountStatusCounts)
+        {
+            <tr><td>@s.accountstatus</td><td>@s.user_count</td></tr>
+        }
+    </tbody>
+</table>
+
+<h2>Companies by approval status</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Status</th><th>Count</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model.CompanyApprovalCounts)
+        {
+            <tr><td>@c.approval_status</td><td>@c.company_count</td></tr>
+        }
+    </tbody>
+</table>

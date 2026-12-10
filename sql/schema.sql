@@ -1,3 +1,6 @@
+-- CareerPath database: this script creates the schema and sample data in the CareerPath database.
+USE CareerPath;
+
 -- Users entity
 create table Users (
 	userid int identity(1, 1) primary key,
@@ -21,7 +24,7 @@ create table Company (
 	companyid int identity(1,1) primary key,
 	company_name varchar(50) not null unique,
 	industry varchar(100) not null,
-	approval_status varchar(20) not null default 'Pending'
+	approval_status varchar(20) not null default 'Pending',
 	website varchar(255)
 );
 

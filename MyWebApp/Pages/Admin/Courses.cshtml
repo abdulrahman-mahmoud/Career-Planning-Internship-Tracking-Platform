@@ -1,0 +1,17 @@
+@page
+@model CareerPath.Models.AdminCoursesModel
+@{
+    ViewData["Title"] = "Admin Courses";
+}
+<h1>Admin Courses</h1>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Course ID</th><th>Course Name</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model.Courses)
+        {
+            <tr><td>@c.courseid</td><td>@c.course_name</td></tr>
+        }
+    </tbody>
+</table>

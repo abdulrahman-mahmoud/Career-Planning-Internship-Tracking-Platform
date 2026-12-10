@@ -274,7 +274,7 @@ The written report (*Final ER Diagram and Schema Report*) is not committed to th
 | Database | Microsoft SQL Server (T-SQL) |
 | Backend | ASP.NET Core 10 – Razor Pages (C#) |
 | Frontend | Razor Pages, Bootstrap 5, jQuery Validation |
-| Data access | Not chosen yet (ADO.NET / EF Core to be decided in Phase 3) |
+| Data access | Dapper + Microsoft.Data.SqlClient (ADO.NET) |
 
 ## Getting Started
 
@@ -286,16 +286,26 @@ cd Career-Planning-Internship-Tracking-Platform
 dotnet run --project MyWebApp
 ```
 
-Then open <http://localhost:5125>. The application builds and renders, but the pages are still the default ASP.NET template: the student, company, and admin pages arrive in Phase 3, together with the connection string and the `sql/` scripts. The database is not reachable from the app yet.
+Then open <http://localhost:5125>. The ASP.NET Core app reads and writes the `CareerPath` database through the connection string in `MyWebApp/appsettings.json` (Dapper + Microsoft.Data.SqlClient). The schema and sample data are in [`sql/schema.sql`](sql/schema.sql), the query files are in [`sql/queries/`](sql/queries/), and the database backup is [`CareerPath.bak`](CareerPath.bak).
+
+### Running the SQL Server instance
+
+The database is a SQL Server 2022 instance running in a podman container:
+
+```console
+podman run -d --name sqlserver -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='P@ssw0rd!23' -e MSSQL_PID=Developer mcr.microsoft.com/mssql/server:2022-latest
+```
+
+Create the `CareerPath` database and load the schema with the `sqlcmd` tool inside the container, then restore the backup if needed. The app connects using the connection string in `MyWebApp/appsettings.json`.
 
 ## Project Phases
 
 - [x] Phase 1 – Proposal
 - [x] Phase 2 – Final ER diagram and relational schema
-- [ ] Phase 3 – Implementation and queries
-  - [ ] `sql/` schema script, constraints, and sample data
-  - [ ] Role-based pages wired to SQL Server
-  - [ ] Report queries (most requested skills, applicants per internship)
+- [x] Phase 3 – Implementation and queries
+  - [x] `sql/` schema script, constraints, and sample data
+  - [x] Role-based pages wired to SQL Server
+  - [x] Report queries (most requested skills, applicants per internship)
 
 ## Team
 

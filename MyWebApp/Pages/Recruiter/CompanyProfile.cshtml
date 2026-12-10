@@ -1,0 +1,29 @@
+@page
+@model CareerPath.Models.RecruiterCompanyProfileModel
+@{
+    ViewData["Title"] = "Company Profile";
+}
+<h1>Company Profile</h1>
+@if (Model.Company != null)
+{
+    <h2>@Model.Company.company_name</h2>
+    <table class="table table-striped">
+        <tbody>
+            <tr><th>Industry</th><td>@Model.Company.industry</td></tr>
+            <tr><th>Approval Status</th><td>@Model.Company.approval_status</td></tr>
+            <tr><th>Website</th><td>@Model.Company.website</td></tr>
+        </tbody>
+    </table>
+}
+<h2>Representatives</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Rep ID</th><th>Name</th><th>Email</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model.Reps)
+        {
+            <tr><td>@r.repid</td><td>@r.name</td><td>@r.email</td></tr>
+        }
+    </tbody>
+</table>

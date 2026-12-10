@@ -1,0 +1,32 @@
+@page
+@model CareerPath.Models.AdminReportsModel
+@{
+    ViewData["Title"] = "Admin Reports";
+}
+<h1>Admin Reports</h1>
+
+<h2>Applicants per internship</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Internship ID</th><th>Position Title</th><th>Applicant Count</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model.ApplicantsPerInternship)
+        {
+            <tr><td>@r.internshipid</td><td>@r.position_title</td><td>@r.applicant_count</td></tr>
+        }
+    </tbody>
+</table>
+
+<h2>Most required skills</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Skill</th><th>Required By Internships</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model.MostRequiredSkills)
+        {
+            <tr><td>@s.skill_name</td><td>@s.required_by_internship_count</td></tr>
+        }
+    </tbody>
+</table>

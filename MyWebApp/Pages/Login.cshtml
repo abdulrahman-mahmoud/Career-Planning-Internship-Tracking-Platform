@@ -1,0 +1,21 @@
+@page
+@model CareerPath.Models.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+<h1>Login</h1>
+<form method="post" asp-antiforgery="true">
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" type="email" name="email" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control" type="password" name="password" />
+    </div>
+    <button type="submit" class="btn btn-primary">Sign in</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}

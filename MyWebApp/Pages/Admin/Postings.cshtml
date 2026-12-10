@@ -1,0 +1,25 @@
+@page
+@model CareerPath.Models.AdminPostingsModel
+@{
+    ViewData["Title"] = "Admin Postings";
+}
+<h1>Admin Postings</h1>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Internship ID</th><th>Position Title</th><th>Field</th><th>Location</th><th>Status</th><th>Duration</th><th>Company</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var i in Model.Internships)
+        {
+            <tr>
+                <td>@i.internshipid</td>
+                <td>@i.position_title</td>
+                <td>@i.field</td>
+                <td>@i.locations</td>
+                <td>@i.status</td>
+                <td>@i.duration</td>
+                <td>@i.company_name</td>
+            </tr>
+        }
+    </tbody>
+</table>

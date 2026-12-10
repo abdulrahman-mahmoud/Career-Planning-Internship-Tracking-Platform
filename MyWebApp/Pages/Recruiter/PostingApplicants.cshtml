@@ -1,0 +1,26 @@
+@page
+@model CareerPath.Models.RecruiterPostingApplicantsModel
+@{
+    ViewData["Title"] = "Posting Applicants";
+}
+<h1>Posting Applicants</h1>
+
+@if (Model.InternshipId.HasValue)
+{
+    <p>Internship #@Model.InternshipId</p>
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Application ID</th><th>Student ID</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.Applications)
+            {
+                <tr><td>@a.applicationid</td><td>@a.studentid</td><td>@a.current_status</td></tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No internship selected.</p>
+}
