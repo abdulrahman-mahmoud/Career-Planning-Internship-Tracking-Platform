@@ -46,6 +46,16 @@ internal static class AuthHelper
         return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
 
+    public static bool IsValidEmail(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return false;
+        var e = email.Trim();
+        var at = e.IndexOf('@');
+        return at > 0 && at == e.LastIndexOf('@') && at < e.Length - 1
+            && e.IndexOf('.', at) > at + 1 && e.IndexOf('.', at) < e.Length - 1
+            && !e.Any(char.IsWhiteSpace);
+    }
+
     public static Task SignInAsync(HttpContext context, dynamic user)
     {
         var claims = new List<Claim>
@@ -422,6 +432,21 @@ public class StudentRegisterModel : PageModel
             Error = "Passwords do not match.";
             return Page();
         }
+        if (!AuthHelper.IsValidEmail(Email))
+        {
+            Error = "Please enter a valid email address.";
+            return Page();
+        }
+        if (Password!.Length < 6)
+        {
+            Error = "Password must be at least 6 characters.";
+            return Page();
+        }
+        if (_db.GetUserByEmail(Email!.Trim()) != null)
+        {
+            Error = "An account with this email already exists.";
+            return Page();
+        }
         decimal gpa;
         if (!decimal.TryParse(Gpa, out gpa) || gpa < 0m || gpa > 4m)
         {
@@ -466,6 +491,21 @@ public class CompanyRepRegisterModel : PageModel
         if (Password != ConfirmPassword)
         {
             Error = "Passwords do not match.";
+            return Page();
+        }
+        if (!AuthHelper.IsValidEmail(Email))
+        {
+            Error = "Please enter a valid email address.";
+            return Page();
+        }
+        if (Password!.Length < 6)
+        {
+            Error = "Password must be at least 6 characters.";
+            return Page();
+        }
+        if (_db.GetUserByEmail(Email!.Trim()) != null)
+        {
+            Error = "An account with this email already exists.";
             return Page();
         }
 
@@ -798,6 +838,11 @@ public class ChangePasswordModel : PageModel
             Error = "New passwords do not match.";
             return Page();
         }
+        if (NewPassword.Length < 6)
+        {
+            Error = "Password must be at least 6 characters.";
+            return Page();
+        }
         var user = _db.GetUserById(UserId);
         if (user == null)
         {
@@ -1127,6 +1172,24 @@ public class AdminAdminsModel : PageModel
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
             Error = "Name, email and password are required.";
+            OnGet();
+            return Page();
+        }
+        if (!AuthHelper.IsValidEmail(email))
+        {
+            Error = "Please enter a valid email address.";
+            OnGet();
+            return Page();
+        }
+        if (password.Length < 6)
+        {
+            Error = "Password must be at least 6 characters.";
+            OnGet();
+            return Page();
+        }
+        if (_db.GetUserByEmail(email.Trim()) != null)
+        {
+            Error = "An account with this email already exists.";
             OnGet();
             return Page();
         }
