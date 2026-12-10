@@ -928,7 +928,7 @@ public class StudentProfileModel : PageModel
         var sid = StudentId();
         if (sid > 0 && skillId > 0)
         {
-            try { _db.AddStudentSkill(sid, skillId, string.IsNullOrWhiteSpace(proficiency) ? "Beginner" : proficiency); } catch { }
+            _db.AddStudentSkill(sid, skillId, string.IsNullOrWhiteSpace(proficiency) ? "Beginner" : proficiency);
         }
         return RedirectToPage("/Student/Profile");
     }
@@ -937,7 +937,7 @@ public class StudentProfileModel : PageModel
         var sid = StudentId();
         if (sid > 0 && courseId > 0)
         {
-            try { _db.AddStudentCourse(sid, courseId, string.IsNullOrWhiteSpace(status) ? "Completed" : status); } catch { }
+            _db.AddStudentCourse(sid, courseId, string.IsNullOrWhiteSpace(status) ? "Completed" : status);
         }
         return RedirectToPage("/Student/Profile");
     }

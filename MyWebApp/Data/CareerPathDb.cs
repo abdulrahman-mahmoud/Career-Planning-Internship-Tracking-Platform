@@ -479,16 +479,24 @@ public class CareerPathDb
             new { major, gpa, study_year = studyYear, university, studentid = studentId });
     }
 
-    public void AddStudentSkill(int studentId, int skillId, string proficiency)
+    public bool AddStudentSkill(int studentId, int skillId, string proficiency)
     {
+        var existing = Query("SELECT COUNT(*) AS c FROM HasSkill WHERE studentid = @studentid AND skillid = @skillid",
+            new { studentid = studentId, skillid = skillId });
+        if ((int)existing[0].c > 0) return false;
         Execute("INSERT INTO HasSkill (studentid, skillid, SkillProficiency) VALUES (@studentid, @skillid, @proficiency)",
             new { studentid = studentId, skillid = skillId, proficiency });
+        return true;
     }
 
-    public void AddStudentCourse(int studentId, int courseId, string status)
+    public bool AddStudentCourse(int studentId, int courseId, string status)
     {
+        var existing = Query("SELECT COUNT(*) AS c FROM Takes WHERE studentid = @studentid AND courseid = @courseid",
+            new { studentid = studentId, courseid = courseId });
+        if ((int)existing[0].c > 0) return false;
         Execute("INSERT INTO Takes (studentid, courseid, status) VALUES (@studentid, @courseid, @status)",
             new { studentid = studentId, courseid = courseId, status });
+        return true;
     }
 
     public void AddProject(int studentId, string projectTitle)
