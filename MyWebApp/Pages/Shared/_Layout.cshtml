@@ -14,8 +14,9 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-page="/Index">MyWebApp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+                        aria-controls="navbarSupportedContent"
+                        aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
@@ -26,6 +27,34 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+                            if (role == "Student")
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Student/Dashboard">Student Dashboard</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Student/MyApplications">My Applications</a></li>
+                            }
+                            else if (role == "CompanyRep")
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Recruiter/Dashboard">Recruiter Dashboard</a></li>
+                            }
+                            else if (role == "Admin")
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Admin/Overview">Admin Overview</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Admin/Accounts">Admin Accounts</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Admin/Reports">Admin Reports</a></li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Login">Login</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Register">Register</a></li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-page="/Logout">Logout</a></li>
+                        }
                     </ul>
                 </div>
             </div>

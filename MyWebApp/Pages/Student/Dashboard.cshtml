@@ -1,0 +1,64 @@
+@page
+@model CareerPath.Models.StudentDashboardModel
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+<h1>Student Dashboard</h1>
+
+<h2>Student profile</h2>
+@if (Model.Student != null)
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Student ID</th><th>Major</th><th>Grade Point Average</th><th>Study Year</th><th>University</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@Model.Student.studentid</td>
+                <td>@Model.Student.major</td>
+                <td>@Model.Student.gpa</td>
+                <td>@Model.Student.study_year</td>
+                <td>@Model.Student.university</td>
+            </tr>
+        </tbody>
+    </table>
+}
+
+<h2>Skills</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Skill</th><th>Proficiency</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model.Skills)
+        {
+            <tr><td>@s.skill_name</td><td>@s.SkillProficiency</td></tr>
+        }
+    </tbody>
+</table>
+
+<h2>Courses</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Course</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model.Courses)
+        {
+            <tr><td>@c.course_name</td><td>@c.status</td></tr>
+        }
+    </tbody>
+</table>
+
+<h2>Projects</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Project</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model.Projects)
+        {
+            <tr><td>@p.project_title</td></tr>
+        }
+    </tbody>
+</table>

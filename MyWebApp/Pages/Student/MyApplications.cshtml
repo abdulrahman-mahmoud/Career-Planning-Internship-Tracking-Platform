@@ -1,0 +1,32 @@
+@page
+@model CareerPath.Models.StudentMyApplicationsModel
+@{
+    ViewData["Title"] = "My Applications";
+}
+<h1>My Applications</h1>
+
+<h2>Applications</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Application ID</th><th>Internship</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model.Applications)
+        {
+            <tr><td>@a.applicationid</td><td>@a.internshipid</td><td>@a.current_status</td></tr>
+        }
+    </tbody>
+</table>
+
+<h2>Status history</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>History ID</th><th>Application ID</th><th>Status</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model.Statuses)
+        {
+            <tr><td>@h.historyid</td><td>@h.applicationid</td><td>@h.status</td><td>@h.date_time_stamp</td></tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,23 @@
+@page
+@model CareerPath.Models.AdminCompanyApprovalsModel
+@{
+    ViewData["Title"] = "Admin Company Approvals";
+}
+<h1>Admin Company Approvals</h1>
+<table class="table table-striped">
+    <thead>
+        <tr><th>ID</th><th>Name</th><th>Industry</th><th>Approval Status</th><th>Website</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model.Companies)
+        {
+            <tr>
+                <td>@c.companyid</td>
+                <td>@c.company_name</td>
+                <td>@c.industry</td>
+                <td>@c.approval_status</td>
+                <td>@c.website</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,49 @@
+@page
+@model CareerPath.Models.InternshipsDirectoryModel
+@{
+    ViewData["Title"] = "Internships Directory";
+}
+<h1>Internships Directory</h1>
+<form method="get">
+    <div class="mb-3">
+        <label class="form-label">Field</label>
+        <input class="form-control" type="text" name="field" value="@Model.Field" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Location</label>
+        <input class="form-control" type="text" name="location" value="@Model.Location" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Duration</label>
+        <input class="form-control" type="number" name="duration" value="@Model.Duration" />
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="/Internships" class="btn btn-secondary">Reset</a>
+</form>
+@if (Model.Internships.Count == 0)
+{
+    <p>No internships match the filters.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Internship ID</th><th>Position Title</th><th>Field</th><th>Location</th><th>Deadline</th><th>Status</th><th>Duration</th><th>Company</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var i in Model.Internships)
+            {
+                <tr>
+                    <td>@i.internshipid</td>
+                    <td>@i.position_title</td>
+                    <td>@i.field</td>
+                    <td>@i.locations</td>
+                    <td>@i.deadline</td>
+                    <td>@i.status</td>
+                    <td>@i.duration</td>
+                    <td>@i.company_name</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

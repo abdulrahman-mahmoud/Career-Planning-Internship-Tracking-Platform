@@ -1,0 +1,24 @@
+@page
+@model CareerPath.Models.AdminAnnouncementsModel
+@{
+    ViewData["Title"] = "Admin Announcements";
+}
+<h1>Admin Announcements</h1>
+@if (Model.Notifications.Count == 0)
+{
+    <p>No announcements.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Message</th><th>Send date</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var n in Model.Notifications)
+            {
+                <tr><td>@n.messagetext</td><td>@n.send_date_time</td></tr>
+            }
+        </tbody>
+    </table>
+}
