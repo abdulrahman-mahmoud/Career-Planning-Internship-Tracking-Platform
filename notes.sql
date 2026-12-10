@@ -21,7 +21,7 @@ create table Company (
 	companyid int identity(1,1) primary key,
 	company_name varchar(50) not null unique,
 	industry varchar(100) not null,
-	approval_status varchar(20) not null default 'Pending'
+	approval_status varchar(20) not null default 'Pending',
 	website varchar(255)
 );
 
@@ -87,7 +87,7 @@ create table Application (
 
 	submitted_at datetime2 not null default getdate(),
 	cover_letter varchar(1000),
-	current_status varchar(20) not null default 'pending'
+	current_status varchar(20) not null default 'pending',
 
 	unique (studentid, internshipid) -- means the same student cant apply for the same internship twice
 );
