@@ -133,6 +133,24 @@
         </div>
       </div>
 
+      @if (Model.Announcements.Count > 0)
+      {
+        <section class="bg-surface border border-whisper rounded-xl shadow-sm divide-y divide-whisper overflow-hidden">
+          <div class="px-5 py-3 border-b border-whisper"><h2 class="text-sm font-bold text-ink">Announcements</h2></div>
+          @foreach (var a in Model.Announcements)
+          {
+            <div class="p-5 flex items-start justify-between gap-4">
+              <div class="space-y-1">
+                <p class="text-sm font-semibold text-ink">@a.Title</p>
+                <p class="text-sm text-ink">@a.Message</p>
+                <span class="text-xs font-mono text-muted block">@a.CreatedAt.ToString("yyyy-MM-dd HH:mm") &middot; Audience: @a.Audience</span>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-terracotta-subtle text-terracotta border border-terracotta/20 shrink-0">Announcement</span>
+            </div>
+          }
+        </section>
+      }
+
       @if (Model.Notifications.Count > 0)
       {
       <section id="notif-list" class="bg-surface border border-whisper rounded-xl shadow-sm divide-y divide-whisper overflow-hidden">
@@ -150,7 +168,7 @@
         }
       </section>
       }
-      else
+      else if (Model.Announcements.Count == 0)
       {
       <section id="notif-empty" class="bg-surface border border-whisper rounded-xl p-12 text-center flex flex-col items-center justify-center space-y-3">
         <div class="w-10 h-10 rounded-lg bg-canvas border border-whisper flex items-center justify-center text-muted">

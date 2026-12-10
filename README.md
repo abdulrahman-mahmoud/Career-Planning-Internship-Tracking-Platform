@@ -295,6 +295,14 @@ sqlcmd -S . -E -C -d CareerPath -i SQL/InsertData.sql
 
 `appsettings.json` holds the container (`sa`) connection string; `appsettings.Development.json` overrides it with a trusted local connection under the same `CareerPath` key for local SQL Server development.
 
+### Broadcast announcements storage
+
+Broadcast announcements are stored separately in a JSON file through an application-level C# service. This approach was chosen because the submitted database schema requires every AppNotification to reference an application status-history record. The database schema was intentionally preserved without modification.
+
+Admins compose/edit/delete announcements at **Admin → Announcements** (`AnnouncementService`, `MyWebApp/Services/AnnouncementService.cs`); students and recruiters see the audiences meant for them on their Notifications pages, alongside the SQL-backed application-event notifications. The file lives at `MyWebApp/Data/announcements.json` (outside `wwwroot`, never served statically) and writes are serialized through a semaphore.
+
+> **Deployment note:** the JSON file must live on **persistent storage**. On hosts with an ephemeral filesystem (most container platforms by default) announcements will be lost on restart/re redeploy unless you mount a persistent disk/volume at the app's `Data` directory or point the service at one. There is intentionally no automatic fallback to temporary storage.
+
 ### Running the SQL Server instance
 
 The database is a SQL Server 2022 instance running in a podman container:

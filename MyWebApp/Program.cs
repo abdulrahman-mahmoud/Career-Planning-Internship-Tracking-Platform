@@ -1,4 +1,5 @@
 using CareerPath.Data;
+using CareerPath.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -35,6 +36,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 
 builder.Services.AddSingleton<CareerPathDb>();
+builder.Services.AddSingleton<AnnouncementService>();
 
 var app = builder.Build();
 

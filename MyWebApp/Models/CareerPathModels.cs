@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using CareerPath.Data;
+using CareerPath.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -483,16 +484,23 @@ public class CompanyRepRegisterModel : PageModel
 public class StudentNotificationsModel : PageModel
 {
     private readonly CareerPathDb _db;
+    private readonly AnnouncementService _announcements;
 
     public int UserId { get; private set; }
     public List<dynamic> Notifications = new();
+    public List<Announcement> Announcements = new();
 
-    public StudentNotificationsModel(CareerPathDb db) { _db = db; }
+    public StudentNotificationsModel(CareerPathDb db, AnnouncementService announcements)
+    {
+        _db = db;
+        _announcements = announcements;
+    }
 
-    public void OnGet()
+    public async Task OnGetAsync()
     {
         UserId = PageHelpers.GetUserId(this);
         Notifications = _db.GetNotifications(UserId);
+        Announcements = await _announcements.GetForRoleAsync("Student");
     }
 }
 
@@ -573,20 +581,72 @@ public class RecruiterCompanyProfileModel : PageModel
 public class AdminAnnouncementsModel : PageModel
 {
     private readonly CareerPathDb _db;
+    private readonly AnnouncementService _announcements;
 
     public List<dynamic> Notifications = new();
+    public List<Announcement> Announcements = new();
+    public string? Error { get; set; }
 
-    public AdminAnnouncementsModel(CareerPathDb db) { _db = db; }
-
-    public void OnGet()
+    public AdminAnnouncementsModel(CareerPathDb db, AnnouncementService announcements)
     {
-        Notifications = _db.GetAllNotifications();
+        _db = db;
+        _announcements = announcements;
     }
 
-    // NOTE: broadcast announcements cannot be sent under the submitted schema:
-    // AppNotification.historyid is a non-nullable FK to ApplicationStatusHistory,
-    // so a platform-wide announcement has no legitimate history row to reference.
-    // The Announcements page therefore lists existing (history-linked) notifications only.
+    public async Task OnGetAsync()
+    {
+        Notifications = _db.GetAllNotifications();
+        Announcements = await _announcements.GetAllAsync();
+    }
+
+    private bool Validate(string title, string message, string audience)
+    {
+        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 150)
+        {
+            Error = "Title is required (max 150 characters).";
+            return false;
+        }
+        if (string.IsNullOrWhiteSpace(message) || message.Trim().Length > 2000)
+        {
+            Error = "Message is required (max 2000 characters).";
+            return false;
+        }
+        if (!AnnouncementService.Audiences.Contains(audience))
+        {
+            Error = "Invalid audience.";
+            return false;
+        }
+        return true;
+    }
+
+    public async Task<IActionResult> OnPostPublish(string title, string message, string audience)
+    {
+        if (!Validate(title, message, audience))
+        {
+            await OnGetAsync();
+            return Page();
+        }
+        await _announcements.CreateAsync(title, message, audience,
+            PageHelpers.GetUserId(this), User.Identity?.Name ?? "Administrator");
+        return RedirectToPage("/Admin/Announcements");
+    }
+
+    public async Task<IActionResult> OnPostEdit(string id, string title, string message, string audience)
+    {
+        if (!Validate(title, message, audience))
+        {
+            await OnGetAsync();
+            return Page();
+        }
+        await _announcements.UpdateAsync(id, title, message, audience);
+        return RedirectToPage("/Admin/Announcements");
+    }
+
+    public async Task<IActionResult> OnPostDelete(string id)
+    {
+        await _announcements.DeleteAsync(id);
+        return RedirectToPage("/Admin/Announcements");
+    }
 }
 
 [Authorize(Roles = "Admin")]
@@ -899,9 +959,19 @@ public class StudentProfileModel : PageModel
 public class RecruiterNotificationsModel : PageModel
 {
     private readonly CareerPathDb _db;
+    private readonly AnnouncementService _announcements;
     public List<dynamic> Notifications = new();
-    public RecruiterNotificationsModel(CareerPathDb db) { _db = db; }
-    public void OnGet() { Notifications = _db.GetNotifications(PageHelpers.GetUserId(this)); }
+    public List<Announcement> Announcements = new();
+    public RecruiterNotificationsModel(CareerPathDb db, AnnouncementService announcements)
+    {
+        _db = db;
+        _announcements = announcements;
+    }
+    public async Task OnGetAsync()
+    {
+        Notifications = _db.GetNotifications(PageHelpers.GetUserId(this));
+        Announcements = await _announcements.GetForRoleAsync("CompanyRep");
+    }
 }
 
 [Authorize(Roles = "CompanyRep")]
