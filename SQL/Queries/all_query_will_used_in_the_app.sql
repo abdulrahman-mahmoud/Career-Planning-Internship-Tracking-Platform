@@ -1,13 +1,3 @@
---///////////////////////////////////////////////////////////////////////////
--- CAREERPATH - ALL QUERIES USED IN THE APPLICATION
--- Source: MyWebApp/Data/CareerPathDb.cs (Dapper + Microsoft.Data.SqlClient)
--- Every SQL statement executed by the app, copied per data-access method.
--- Parameters are the @named parameters passed by Dapper in the C# code.
--- NOTE: methods that build SQL conditionally (search filters etc.) have
--- their appended fragments joined here into one complete statement;
--- in the app each AND ... fragment is only added when its filter is set.
---///////////////////////////////////////////////////////////////////////////
-
 use CareerPath;
 go
 
