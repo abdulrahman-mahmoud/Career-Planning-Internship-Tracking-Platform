@@ -334,15 +334,9 @@ Create the `CareerPath` database and load the schema with the `sqlcmd` tool insi
 
 ### Workload Distribution
 
-Workload is distributed **vertically**: each member owns a feature slice end-to-end (database, backend logic, and UI) and contributes to every phase.
-
-| Member | Analysis | Design (ER/Schema) | Implementation Phase 1 (GUI + data + queries) | Implementation Phase 2 (logic + integration) |
-|---|---|---|---|---|
-| **Abdel-Rahman Mahmoud** (team leader) | Idea #1 write-up; overall proposal structure | `User`, `Administrator`, `CompanyRepresentative` | Auth screens (login/signup/change password); accounts seed data; `01_accounts.sql` | Authentication & security (PBKDF2 hashing, cookie auth, role authorization), admin accounts + create-admin, company-approval account activation |
-| **Hassan Nezar** | Student user functionalities (profile, skills, courses) | `Student`, `Skill`, `Course`, `Project`, `CareerGoal` + `TAKES`, `HAS_SKILL`, `DEMONSTRATES` | Student profile screens; skills/courses/projects seed rows; `02_student_profile.sql` | Profile CRUD incl. custom-skill creation, delete buttons (skills/courses/projects/goals), project demonstrated-skills, profile validation |
-| **Omar Saeed** | Company-rep functionalities (postings, applicants) | `Application`, `ApplicationStatusHistory`, `Notification` | Internships directory + my-applications screens; applications/history seed rows; `04/05/08` queries | Directory search/filter, skill-match computation, apply-once + withdraw with state checks, status-history & notification generation |
-| **Amr Ashraf Hamdi** | Admin functionalities (approvals, reports, master data) | `Company`, `Internship` + `REQUIRES`; schema FK/CHECK review | Recruiter + admin screens (postings, approvals, reports); companies/internships seed; `03/06/07/09` queries | Company profile & approval gate, posting CRUD + close, applicant review/status changes, posting statistics, admin overview/reports, announcements, skills/courses master-data admin |
-
-Shared by all four members: ER diagram sessions (initial and final versions), schema mapping review, seed-data generation for the assigned entities, and testing each other's slices.
+- **Abdel-Rahman Mahmoud** — student profile: skills, courses, projects, and career goals management
+- **Hassan Nezar** — authentication & security (signup/login/logout/change password, hashed passwords, roles), admin account management, and company-approval account activation
+- **Omar Saeed** — internships directory & applications: search/filter, skill match, apply/withdraw, and application status tracking
+- **Amr Ashraf Hamdi** — company & admin side: internship postings, applicant review, company approvals, announcements, master data (skills/courses), and reports/statistics
 
 CSAI 202 – Introduction to Database Systems · Fall 2026.
