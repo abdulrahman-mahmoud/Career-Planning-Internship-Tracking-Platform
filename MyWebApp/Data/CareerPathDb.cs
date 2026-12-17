@@ -280,6 +280,14 @@ public class CareerPathDb
         return id;
     }
 
+    public int InsertAdministrator(int userid)
+    {
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+        var id = connection.ExecuteScalar<int>("INSERT INTO Administrator (userid) VALUES (@userid); SELECT CAST(scope_identity() AS int);", new { userid });
+        return id;
+    }
+
     public int InsertCompany(string company_name, string industry, string approval_status, string? website)
     {
         using var connection = new SqlConnection(_connectionString);
@@ -461,6 +469,18 @@ public class CareerPathDb
     public void UpdateCompanyApproval(int companyId, string status)
     {
         Execute("UPDATE Company SET approval_status = @status WHERE companyid = @companyid", new { status, companyid = companyId });
+    }
+
+    public string? GetCompanyApprovalStatus(int companyId)
+    {
+        var rows = Query("SELECT approval_status FROM Company WHERE companyid = @companyid", new { companyid = companyId });
+        return rows.Count > 0 ? (string)rows[0].approval_status : null;
+    }
+
+    public void SetCompanyRepAccountStatus(int companyId, string accountStatus)
+    {
+        Execute("UPDATE Users SET accountstatus = @status WHERE role = 'CompanyRep' AND userid IN (SELECT userid FROM CompanyRepresentative WHERE companyid = @companyid)",
+            new { status = accountStatus, companyid = companyId });
     }
 
     public void UpdateAccountStatus(int userId, string status)

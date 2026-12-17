@@ -366,6 +366,7 @@ public class AdminCompanyApprovalsModel : PageModel
         if (status == "Approved" || status == "Rejected" || status == "Pending")
         {
             _db.UpdateCompanyApproval(companyId, status);
+            if (status == "Approved") _db.SetCompanyRepAccountStatus(companyId, "Active");
         }
         return RedirectToPage("/Admin/CompanyApprovals");
     }
@@ -480,7 +481,7 @@ public class CompanyRepRegisterModel : PageModel
         _db = db;
     }
 
-    public async Task<IActionResult> OnPost(string Name, string Email, string Password, string ConfirmPassword, string CompanyName, string Industry, string Website)
+    public IActionResult OnPost(string Name, string Email, string Password, string ConfirmPassword, string CompanyName, string Industry, string Website)
     {
         if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password)
             || string.IsNullOrWhiteSpace(ConfirmPassword) || string.IsNullOrWhiteSpace(CompanyName) || string.IsNullOrWhiteSpace(Industry))
@@ -509,14 +510,12 @@ public class CompanyRepRegisterModel : PageModel
             return Page();
         }
 
-        int userId = _db.InsertUser(Name!, Email!, AuthHelper.HashPassword(Password!), "CompanyRep", "Active");
+        int userId = _db.InsertUser(Name!, Email!, AuthHelper.HashPassword(Password!), "CompanyRep", "Pending");
         string? website = string.IsNullOrWhiteSpace(Website) ? null : Website;
         int companyId = _db.InsertCompany(CompanyName!, Industry!, "Pending", website);
         _db.InsertCompanyRepresentative(companyId, userId);
 
-        var user = _db.GetUserById(userId);
-        await AuthHelper.SignInAsync(HttpContext, user!);
-        return RedirectToPage("/Recruiter/Dashboard");
+        return RedirectToPage("/PendingApproval");
     }
 }
 
@@ -943,6 +942,7 @@ public class StudentProfileModel : PageModel
     public List<dynamic> Goals = new();
     public List<dynamic> AllSkills = new();
     public List<dynamic> AllCourses = new();
+    public string? Error { get; set; }
     public StudentProfileModel(CareerPathDb db) { _db = db; }
     private int StudentId()
     {
@@ -970,10 +970,26 @@ public class StudentProfileModel : PageModel
     public IActionResult OnPostUpdateProfile(string major, string gpa, string studyYear, string university)
     {
         var sid = StudentId();
-        if (sid > 0 && decimal.TryParse(gpa, out var g) && int.TryParse(studyYear, out var y))
+        if (sid == 0) return RedirectToPage("/Student/Profile");
+        if (string.IsNullOrWhiteSpace(major) || string.IsNullOrWhiteSpace(university))
         {
-            _db.UpdateStudentProfile(sid, major, g, y, university);
+            Error = "Major and university are required.";
+            OnGet();
+            return Page();
         }
+        if (!decimal.TryParse(gpa, out var g) || g < 0m || g > 4m)
+        {
+            Error = "GPA must be a number between 0.00 and 4.00.";
+            OnGet();
+            return Page();
+        }
+        if (!int.TryParse(studyYear, out var y) || y < 1 || y > 5)
+        {
+            Error = "Study year must be between 1 and 5.";
+            OnGet();
+            return Page();
+        }
+        _db.UpdateStudentProfile(sid, major.Trim(), g, y, university.Trim());
         return RedirectToPage("/Student/Profile");
     }
     public IActionResult OnPostAddSkill(int skillId, string proficiency)
@@ -1102,6 +1118,12 @@ public class RecruiterCreateEditPostingModel : PageModel
     {
         int? companyId = _db.GetCompanyIdForUser(PageHelpers.GetUserId(this));
         if (!companyId.HasValue) return RedirectToPage("/Recruiter/Dashboard");
+        if (_db.GetCompanyApprovalStatus(companyId.Value) != "Approved")
+        {
+            Error = "Your company is not approved yet. An administrator must approve your company before you can post internships.";
+            OnGet();
+            return Page();
+        }
         if (string.IsNullOrWhiteSpace(positionTitle) || !DateTime.TryParse(deadline, out var dl) || !int.TryParse(duration, out var dur))
         {
             Error = "Position title, a valid deadline and duration are required.";
@@ -1251,7 +1273,8 @@ public class AdminAdminsModel : PageModel
             OnGet();
             return Page();
         }
-        _db.InsertUser(name, email, AuthHelper.HashPassword(password), "Admin", "Active");
+        int adminUserId = _db.InsertUser(name, email, AuthHelper.HashPassword(password), "Admin", "Active");
+        _db.InsertAdministrator(adminUserId);
         return RedirectToPage("/Admin/Admins");
     }
 }
