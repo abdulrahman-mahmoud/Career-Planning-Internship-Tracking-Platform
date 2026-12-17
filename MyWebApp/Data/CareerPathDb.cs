@@ -181,6 +181,21 @@ public class CareerPathDb
         return Query("SELECT r.internshipid, sk.skill_name FROM Requires r JOIN Skill sk ON sk.skillid = r.skillid ORDER BY r.internshipid, sk.skill_name");
     }
 
+    public List<dynamic> GetSkillMatchCounts(int studentId)
+    {
+        return Query(@"SELECT r.internshipid,
+            COUNT(DISTINCT CASE WHEN hs.skillid IS NOT NULL THEN r.skillid END) AS matched_count,
+            COUNT(DISTINCT r.skillid) AS required_count
+            FROM Requires r
+            LEFT JOIN HasSkill hs ON hs.skillid = r.skillid AND hs.studentid = @studentid
+            GROUP BY r.internshipid", new { studentid = studentId });
+    }
+
+    public List<dynamic> GetProjectSkills()
+    {
+        return Query("SELECT d.projectid, d.skillid, sk.skill_name FROM Demonstrates d JOIN Skill sk ON sk.skillid = d.skillid ORDER BY d.projectid, sk.skill_name");
+    }
+
     public List<dynamic> GetApplicationsForInternship(int internshipId, string? searchTerm = null)
     {
         var sql = @"SELECT a.applicationid, a.studentid, a.internshipid, a.submitted_at, a.cover_letter, a.current_status,
@@ -460,7 +475,7 @@ public class CareerPathDb
 
     public void DeleteSkill(int skillId)
     {
-        Execute("DELETE FROM Requires WHERE skillid = @skillid; DELETE FROM HasSkill WHERE skillid = @skillid; DELETE FROM Skill WHERE skillid = @skillid", new { skillid = skillId });
+        Execute("DELETE FROM Demonstrates WHERE skillid = @skillid; DELETE FROM Requires WHERE skillid = @skillid; DELETE FROM HasSkill WHERE skillid = @skillid; DELETE FROM Skill WHERE skillid = @skillid", new { skillid = skillId });
     }
 
     public int InsertCourse(string courseName)
@@ -489,6 +504,24 @@ public class CareerPathDb
         return true;
     }
 
+    public dynamic GetSkillByName(string skillName)
+    {
+        var rows = Query("SELECT skillid, skill_name, skill_type FROM Skill WHERE LOWER(skill_name) = LOWER(@skillName)", new { skillName });
+        return rows.Count > 0 ? rows[0] : null!;
+    }
+
+    public void DeleteStudentSkill(int studentId, int skillId)
+    {
+        Execute("DELETE FROM HasSkill WHERE studentid = @studentid AND skillid = @skillid",
+            new { studentid = studentId, skillid = skillId });
+    }
+
+    public void DeleteStudentCourse(int studentId, int courseId)
+    {
+        Execute("DELETE FROM Takes WHERE studentid = @studentid AND courseid = @courseid",
+            new { studentid = studentId, courseid = courseId });
+    }
+
     public bool AddStudentCourse(int studentId, int courseId, string status)
     {
         var existing = Query("SELECT COUNT(*) AS c FROM Takes WHERE studentid = @studentid AND courseid = @courseid",
@@ -499,10 +532,28 @@ public class CareerPathDb
         return true;
     }
 
-    public void AddProject(int studentId, string projectTitle)
+    public int AddProject(int studentId, string projectTitle)
     {
-        ExecuteScalarInt("INSERT INTO Project (studentid, project_title) VALUES (@studentid, @project_title); SELECT CAST(scope_identity() AS int)",
+        return ExecuteScalarInt("INSERT INTO Project (studentid, project_title) VALUES (@studentid, @project_title); SELECT CAST(scope_identity() AS int)",
             new { studentid = studentId, project_title = projectTitle });
+    }
+
+    public void DeleteProject(int projectId, int studentId)
+    {
+        Execute("DELETE FROM Demonstrates WHERE projectid = @projectid; DELETE FROM Project WHERE projectid = @projectid AND studentid = @studentid",
+            new { projectid = projectId, studentid = studentId });
+    }
+
+    public void DeleteCareerGoal(int goalId, int studentId)
+    {
+        Execute("DELETE FROM CareerGoal WHERE goalid = @goalid AND studentid = @studentid",
+            new { goalid = goalId, studentid = studentId });
+    }
+
+    public void InsertProjectSkill(int projectId, int skillId)
+    {
+        Execute("INSERT INTO Demonstrates (projectid, skillid) SELECT @projectid, @skillid WHERE NOT EXISTS (SELECT 1 FROM Demonstrates WHERE projectid = @projectid AND skillid = @skillid)",
+            new { projectid = projectId, skillid = skillId });
     }
 
     public void AddCareerGoal(int studentId, string goalDescription)

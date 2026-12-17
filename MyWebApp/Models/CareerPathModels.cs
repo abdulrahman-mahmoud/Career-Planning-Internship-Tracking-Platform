@@ -871,6 +871,7 @@ public class InternshipsDirectoryModel : PageModel
     public List<dynamic> Internships = new();
     public List<dynamic> RequiredSkills = new();
     public HashSet<int> AppliedInternshipIds = new();
+    public Dictionary<int, (int Matched, int Required)> SkillMatches = new();
 
     public InternshipsDirectoryModel(CareerPathDb db)
     {
@@ -891,9 +892,14 @@ public class InternshipsDirectoryModel : PageModel
             var mine = _db.GetStudentByUserId(uid);
             if (mine.Count > 0)
             {
-                foreach (var a in _db.GetApplicationsForStudent((int)mine[0].studentid))
+                int sid = (int)mine[0].studentid;
+                foreach (var a in _db.GetApplicationsForStudent(sid))
                 {
                     AppliedInternshipIds.Add((int)a.internshipid);
+                }
+                foreach (var m in _db.GetSkillMatchCounts(sid))
+                {
+                    SkillMatches[(int)m.internshipid] = ((int)m.matched_count, (int)m.required_count);
                 }
             }
         }
@@ -933,6 +939,7 @@ public class StudentProfileModel : PageModel
     public List<dynamic> Skills = new();
     public List<dynamic> Courses = new();
     public List<dynamic> Projects = new();
+    public List<dynamic> ProjectSkills = new();
     public List<dynamic> Goals = new();
     public List<dynamic> AllSkills = new();
     public List<dynamic> AllCourses = new();
@@ -956,6 +963,7 @@ public class StudentProfileModel : PageModel
             Projects = _db.GetStudentProjects(sid);
             Goals = _db.GetStudentGoals(sid);
         }
+        ProjectSkills = _db.GetProjectSkills();
         AllSkills = _db.GetSkills();
         AllCourses = _db.GetCourses();
     }
@@ -977,6 +985,26 @@ public class StudentProfileModel : PageModel
         }
         return RedirectToPage("/Student/Profile");
     }
+    public IActionResult OnPostAddCustomSkill(string skillName, string skillType, string proficiency)
+    {
+        var sid = StudentId();
+        var name = skillName?.Trim() ?? "";
+        if (sid > 0 && name.Length > 0 && name.Length <= 100)
+        {
+            var allowedTypes = new[] { "Programming", "Soft Skill", "Database", "Framework", "Tool", "Language", "Data", "Design", "Cloud", "Other" };
+            string type = allowedTypes.Contains(skillType) ? skillType : "Other";
+            var existing = _db.GetSkillByName(name);
+            int skillId = existing != null ? (int)existing.skillid : _db.InsertSkill(name, type);
+            _db.AddStudentSkill(sid, skillId, string.IsNullOrWhiteSpace(proficiency) ? "Beginner" : proficiency);
+        }
+        return RedirectToPage("/Student/Profile");
+    }
+    public IActionResult OnPostDeleteSkill(int skillId)
+    {
+        var sid = StudentId();
+        if (sid > 0 && skillId > 0) _db.DeleteStudentSkill(sid, skillId);
+        return RedirectToPage("/Student/Profile");
+    }
     public IActionResult OnPostAddCourse(int courseId, string status)
     {
         var sid = StudentId();
@@ -986,16 +1014,44 @@ public class StudentProfileModel : PageModel
         }
         return RedirectToPage("/Student/Profile");
     }
-    public IActionResult OnPostAddProject(string projectTitle)
+    public IActionResult OnPostDeleteCourse(int courseId)
     {
         var sid = StudentId();
-        if (sid > 0 && !string.IsNullOrWhiteSpace(projectTitle)) _db.AddProject(sid, projectTitle.Trim());
+        if (sid > 0 && courseId > 0) _db.DeleteStudentCourse(sid, courseId);
+        return RedirectToPage("/Student/Profile");
+    }
+    public IActionResult OnPostAddProject(string projectTitle, int[]? skillIds)
+    {
+        var sid = StudentId();
+        if (sid > 0 && !string.IsNullOrWhiteSpace(projectTitle))
+        {
+            int projectId = _db.AddProject(sid, projectTitle.Trim());
+            if (skillIds != null)
+            {
+                foreach (var sk in skillIds.Distinct())
+                {
+                    if (sk > 0) _db.InsertProjectSkill(projectId, sk);
+                }
+            }
+        }
+        return RedirectToPage("/Student/Profile");
+    }
+    public IActionResult OnPostDeleteProject(int projectId)
+    {
+        var sid = StudentId();
+        if (sid > 0 && projectId > 0) _db.DeleteProject(projectId, sid);
         return RedirectToPage("/Student/Profile");
     }
     public IActionResult OnPostAddGoal(string goalDescription)
     {
         var sid = StudentId();
         if (sid > 0 && !string.IsNullOrWhiteSpace(goalDescription)) _db.AddCareerGoal(sid, goalDescription.Trim());
+        return RedirectToPage("/Student/Profile");
+    }
+    public IActionResult OnPostDeleteGoal(int goalId)
+    {
+        var sid = StudentId();
+        if (sid > 0 && goalId > 0) _db.DeleteCareerGoal(goalId, sid);
         return RedirectToPage("/Student/Profile");
     }
 }
@@ -1114,6 +1170,7 @@ public class RecruiterApplicantDetailModel : PageModel
     public List<dynamic> Skills = new();
     public List<dynamic> Courses = new();
     public List<dynamic> Projects = new();
+    public List<dynamic> ProjectSkills = new();
     public List<dynamic> Goals = new();
     public List<dynamic> RequiredSkills = new();
     public RecruiterApplicantDetailModel(CareerPathDb db) { _db = db; }
@@ -1127,6 +1184,7 @@ public class RecruiterApplicantDetailModel : PageModel
         Skills = _db.GetStudentSkills(sid);
         Courses = _db.GetStudentCourses(sid);
         Projects = _db.GetStudentProjects(sid);
+        ProjectSkills = _db.GetProjectSkills();
         Goals = _db.GetStudentGoals(sid);
         RequiredSkills = _db.GetSkillsForInternship((int)Application.internshipid);
     }

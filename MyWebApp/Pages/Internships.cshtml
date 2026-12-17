@@ -186,6 +186,20 @@
                     <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-canvas border border-whisper text-ink">@r.skill_name</span>
                   }
                 </div>
+
+                @if (Model.SkillMatches.TryGetValue((int)i.internshipid, out var match) && match.Required > 0)
+                {
+                  var pct = match.Matched * 100 / match.Required;
+                  <div class="space-y-1 pt-1">
+                    <div class="flex items-center justify-between text-[11px] font-medium">
+                      <span class="text-muted">Your skill match</span>
+                      <span class="font-mono font-semibold @(pct >= 70 ? "text-emerald-700" : pct >= 40 ? "text-amber-700" : "text-red-600")">@pct% (@match.Matched/@match.Required)</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-canvas border border-whisper overflow-hidden">
+                      <div class="h-full rounded-full @(pct >= 70 ? "bg-emerald-500" : pct >= 40 ? "bg-amber-500" : "bg-red-400")" style="width: @pct%"></div>
+                    </div>
+                  </div>
+                }
               </div>
 
               <div class="pt-3 border-t border-whisper flex items-center justify-between">

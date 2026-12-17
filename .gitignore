@@ -203,6 +203,7 @@ test-results/
 # Databases and editors' scratch files
 # ---------------------------------------------------------------------------
 *.swp
+*.docx
 *.swo
 *~
 *.tmp

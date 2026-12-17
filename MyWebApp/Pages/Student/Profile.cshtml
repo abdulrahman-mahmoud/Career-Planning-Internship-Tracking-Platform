@@ -183,37 +183,68 @@
             <div class="flex items-center justify-between border-b border-whisper pb-3">
               <div>
                 <h2 class="text-base font-bold text-ink">Skills</h2>
-                <p class="text-xs text-muted mt-0.5">Select skills from the master list and set your proficiency level.</p>
+                <p class="text-xs text-muted mt-0.5">Select skills from the master list and set your proficiency level — or add a skill that isn't listed yet.</p>
               </div>
               <span class="font-mono text-xs text-muted bg-canvas border border-whisper px-2 py-0.5 rounded">@Model.Skills.Count skills</span>
             </div>
 
-            <form method="post" asp-page-handler="AddSkill" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
-              <div class="sm:col-span-6 relative">
-                <input id="master-skill-search" type="text" placeholder="Search master skill list..." oninput="filterSkillOptions(this.value)" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
-              </div>
-              <div class="sm:col-span-4">
+            <form method="post" asp-page-handler="AddSkill" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-6">
                 <select name="skillId" id="skill-picker" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
                   <option value="">Select skill from master list...</option>
                   @foreach (var sk in Model.AllSkills)
                   {
-                    <option value="@sk.skillid" data-name="@sk.skill_name">@sk.skill_name (@sk.skill_type)</option>
+                    <option value="@sk.skillid">@sk.skill_name (@sk.skill_type)</option>
                   }
                 </select>
               </div>
-              <div class="sm:col-span-2">
-                <button type="submit" class="w-full py-2 px-3 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold">Add</button>
-              </div>
-              <div class="sm:col-span-12 flex items-center gap-2">
-                <span class="text-[11px] font-mono uppercase tracking-wider text-muted">Proficiency</span>
-                <select name="proficiency" id="skill-proficiency" class="px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              <div class="sm:col-span-4">
+                <select name="proficiency" id="skill-proficiency" aria-label="Proficiency" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
                   <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
                   <option value="Advanced" selected>Advanced</option>
                   <option value="Expert">Expert</option>
                 </select>
               </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="w-full py-2 px-3 rounded-lg bg-terracotta hover:bg-terracotta-hover text-white text-xs font-semibold">Add</button>
+              </div>
             </form>
+
+            <button type="button" id="custom-skill-toggle" onclick="toggleCustomSkillForm()" class="text-xs font-semibold text-terracotta hover:underline">+ Can't find a skill? Add a custom one.</button>
+
+            <div id="custom-skill-form" class="hidden">
+            <form method="post" asp-page-handler="AddCustomSkill" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+              <div class="sm:col-span-5">
+                <input name="skillName" type="text" required maxlength="100" placeholder="Skill not in the list? Type it here..." class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink placeholder:text-muted focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+              </div>
+              <div class="sm:col-span-3">
+                <select name="skillType" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                  <option value="Programming">Programming</option>
+                  <option value="Soft Skill">Soft Skill</option>
+                  <option value="Database">Database</option>
+                  <option value="Framework">Framework</option>
+                  <option value="Tool">Tool</option>
+                  <option value="Language">Language</option>
+                  <option value="Data">Data</option>
+                  <option value="Design">Design</option>
+                  <option value="Cloud">Cloud</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <select name="proficiency" class="w-full px-3 py-2 rounded-lg border border-whisper bg-canvas text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced" selected>Advanced</option>
+                  <option value="Expert">Expert</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="w-full py-2 px-3 rounded-lg bg-transparent border border-terracotta text-terracotta hover:bg-terracotta hover:text-white text-xs font-semibold">Add new</button>
+              </div>
+            </form>
+            </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               @foreach (var s in Model.Skills)
@@ -224,6 +255,10 @@
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="font-mono text-[11px] font-semibold text-terracotta bg-terracotta-subtle border border-terracotta/20 px-2 py-0.5 rounded">@s.SkillProficiency</span>
+                    <form method="post" asp-page-handler="DeleteSkill" class="inline">
+                      <input type="hidden" name="skillId" value="@s.skillid">
+                      <button type="submit" title="Remove skill" aria-label="Remove skill" class="text-red-500 hover:text-red-700 font-bold text-base leading-none px-1">&times;</button>
+                    </form>
                   </div>
                 </div>
               }
@@ -266,6 +301,7 @@
                   <tr class="border-b border-whisper bg-canvas font-mono uppercase text-muted">
                     <th class="py-2.5 px-3 font-medium">CourseName</th>
                     <th class="py-2.5 px-3 font-medium">Status</th>
+                    <th class="py-2.5 px-3 font-medium"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-whisper">
@@ -274,9 +310,15 @@
                     <tr>
                       <td class="py-2.5 px-3 text-ink">@c.course_name</td>
                       <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded font-mono @( (string)c.status == "Completed" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-zinc-100 text-zinc-700 border border-zinc-200")">@c.status</span></td>
+                      <td class="py-2.5 px-3 text-right">
+                        <form method="post" asp-page-handler="DeleteCourse" class="inline">
+                          <input type="hidden" name="courseId" value="@c.courseid">
+                          <button type="submit" title="Remove course" aria-label="Remove course" class="text-red-500 hover:text-red-700 font-bold text-base leading-none px-1">&times;</button>
+                        </form>
+                      </td>
                     </tr>
                   }
-                  @if (Model.Courses.Count == 0) { <tr><td colspan="2" class="py-2.5 px-3 text-muted">No courses yet.</td></tr> }
+                  @if (Model.Courses.Count == 0) { <tr><td colspan="3" class="py-2.5 px-3 text-muted">No courses yet.</td></tr> }
                 </tbody>
               </table>
             </div>
@@ -294,6 +336,15 @@
                 <label class="block text-xs font-medium text-ink">Title</label>
                 <input name="projectTitle" type="text" required placeholder="Real-Time Payment Fraud Detector" class="w-full px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs text-ink">
               </div>
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-ink">Skills demonstrated (hold Ctrl/Cmd to select several)</label>
+                <select name="skillIds" multiple size="4" class="w-full px-3 py-1.5 rounded-lg border border-whisper bg-surface text-xs text-ink focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+                  @foreach (var sk in Model.AllSkills)
+                  {
+                    <option value="@sk.skillid">@sk.skill_name (@sk.skill_type)</option>
+                  }
+                </select>
+              </div>
               <button type="submit" class="px-4 py-1.5 rounded-lg bg-terracotta text-white text-xs font-semibold">Save Project</button>
             </form>
 
@@ -303,7 +354,23 @@
                 <div class="p-4 rounded-lg bg-canvas border border-whisper space-y-2">
                   <div class="flex items-center justify-between gap-2">
                     <h3 class="text-sm font-semibold text-ink">@p.project_title</h3>
+                    <form method="post" asp-page-handler="DeleteProject" class="inline shrink-0">
+                      <input type="hidden" name="projectId" value="@p.projectid">
+                      <button type="submit" title="Delete project" aria-label="Delete project" class="text-red-500 hover:text-red-700 font-bold text-base leading-none px-1">&times;</button>
+                    </form>
                   </div>
+                  @{
+                    var pSkills = Model.ProjectSkills.Where(ps => (int)ps.projectid == (int)p.projectid).ToList();
+                  }
+                  @if (pSkills.Count > 0)
+                  {
+                    <div class="flex flex-wrap gap-1.5">
+                      @foreach (var ps in pSkills)
+                      {
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface border border-whisper text-ink">@ps.skill_name</span>
+                      }
+                    </div>
+                  }
                 </div>
               }
               @if (Model.Projects.Count == 0) { <p class="text-xs text-muted">No projects yet.</p> }
@@ -324,6 +391,10 @@
               {
                 <li class="p-3 rounded-lg bg-canvas border border-whisper flex items-start justify-between gap-2">
                   <span class="text-ink leading-relaxed">@g.goal_description</span>
+                  <form method="post" asp-page-handler="DeleteGoal" class="inline shrink-0">
+                    <input type="hidden" name="goalId" value="@g.goalid">
+                    <button type="submit" title="Delete career goal" aria-label="Delete career goal" class="text-red-500 hover:text-red-700 font-bold text-base leading-none px-1">&times;</button>
+                  </form>
                 </li>
               }
             </ul>
@@ -335,13 +406,11 @@
   </div>
 
   <script>
-    function filterSkillOptions(q) {
-      var needle = (q || '').toLowerCase();
-      var sel = document.getElementById('skill-picker');
-      Array.from(sel.options).forEach(function (opt) {
-        if (!opt.dataset.name) { opt.hidden = false; return; }
-        opt.hidden = needle !== '' && opt.dataset.name.toLowerCase().indexOf(needle) === -1;
-      });
+    function toggleCustomSkillForm() {
+      var box = document.getElementById('custom-skill-form');
+      var btn = document.getElementById('custom-skill-toggle');
+      var isHidden = box.classList.toggle('hidden');
+      btn.textContent = isHidden ? "+ Can't find a skill? Add a custom one." : "− Hide custom skill form.";
     }
   </script>
 

@@ -264,6 +264,18 @@
               {
                 <div class="p-4 rounded-lg bg-canvas border border-whisper space-y-1.5">
                   <h3 class="text-sm font-semibold text-ink">@p.project_title</h3>
+                  @{
+                    var pSkills = Model.ProjectSkills.Where(ps => (int)ps.projectid == (int)p.projectid).ToList();
+                  }
+                  @if (pSkills.Count > 0)
+                  {
+                    <div class="flex flex-wrap gap-1.5">
+                      @foreach (var ps in pSkills)
+                      {
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface border border-whisper text-ink">@ps.skill_name</span>
+                      }
+                    </div>
+                  }
                 </div>
               }
               @if (Model.Projects.Count == 0)
