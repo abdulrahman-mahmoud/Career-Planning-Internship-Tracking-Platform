@@ -296,7 +296,7 @@ sqlcmd -S . -E -C -i SQL/CreateTables.sql
 sqlcmd -S . -E -C -d CareerPath -i SQL/InsertData.sql
 ```
 
-`appsettings.json` holds the container (`sa`) connection string; `appsettings.Development.json` overrides it with a trusted local connection under the same `CareerPath` key for local SQL Server development.
+No credentials are committed: `appsettings.json` contains a password-free placeholder. For container/SQL-auth deployments, supply the real connection string via the `ConnectionStrings__CareerPath` environment variable (e.g. `Server=127.0.0.1,1433;Database=CareerPath;User Id=sa;Password=<your-sa-password>;TrustServerCertificate=True;`). `appsettings.Development.json` overrides it with a trusted local connection under the same `CareerPath` key for local SQL Server development.
 
 ### Broadcast announcements storage
 
@@ -309,10 +309,10 @@ Admins compose/edit/delete announcements at **Admin → Announcements** (`Announ
 The database is a SQL Server 2022 instance running in a podman container:
 
 ```console
-podman run -d --name sqlserver -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='P@ssw0rd!23' -e MSSQL_PID=Developer mcr.microsoft.com/mssql/server:2022-latest
+podman run -d --name sqlserver -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='<strong-sa-password>' -e MSSQL_PID=Developer mcr.microsoft.com/mssql/server:2022-latest
 ```
 
-Create the `CareerPath` database and load the schema with the `sqlcmd` tool inside the container, then restore the backup if needed. The app connects using the connection string in `MyWebApp/appsettings.json`.
+Create the `CareerPath` database and load the schema with the `sqlcmd` tool inside the container, then restore the backup if needed. The app connects using the `CareerPath` connection string from configuration — set the `ConnectionStrings__CareerPath` environment variable to the container's `sa` connection string (see above).
 
 ## Project Phases
 
