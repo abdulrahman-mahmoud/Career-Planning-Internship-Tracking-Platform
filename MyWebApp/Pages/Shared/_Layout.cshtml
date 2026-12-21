@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MyWebApp</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg">
+    <title>@ViewData["Title"] - CareerPath</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,7 +14,7 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">MyWebApp</a>
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-page="/Index"><img src="~/images/logo.svg" alt="CareerPath logo" width="32" height="32"><span class="fw-semibold">Career<span class="text-danger">Path</span></span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
                         aria-controls="navbarSupportedContent"
                         aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - MyWebApp - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            &copy; 2026 - CareerPath - <a asp-area="" asp-page="/Privacy">Privacy</a>
         </div>
     </footer>
 

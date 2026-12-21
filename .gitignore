@@ -239,3 +239,4 @@ $RECYCLE.BIN/
 !docs/**/*.png
 !docs/**/*.jpg
 !docs/**/*.svg
+*.mp4
