@@ -68,4 +68,9 @@ app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
 
+_ = Task.Run(() => DbInitializer.RunAsync(
+    app.Configuration.GetConnectionString("CareerPath")!,
+    Path.Combine(app.Environment.ContentRootPath, "SQL"),
+    app.Logger));
+
 app.Run();
