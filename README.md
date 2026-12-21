@@ -289,11 +289,11 @@ cd Career-Planning-Internship-Tracking-Platform
 dotnet run --project MyWebApp
 ```
 
-Then open <http://localhost:5125> (you will be redirected to `/Login`). The app is a single unified ASP.NET Core application: the former `Frontend/` HTML prototypes have been integrated into the Razor pages in `MyWebApp/Pages/` and are served together with the backend — there is no separate static frontend or Cloudflare deployment anymore. The app reads and writes the `CareerPath` database through the `CareerPathDb` data layer (Dapper + Microsoft.Data.SqlClient). The schema is in [`SQL/CreateTables.sql`](SQL/CreateTables.sql), the sample data in [`SQL/InsertData.sql`](SQL/InsertData.sql), and the report queries in [`SQL/Queries/`](SQL/Queries/). To (re)create the database locally:
+Then open <http://localhost:5125> (you will be redirected to `/Login`). The app is a single unified ASP.NET Core application: the former `Frontend/` HTML prototypes have been integrated into the Razor pages in `MyWebApp/Pages/` and are served together with the backend — there is no separate static frontend or Cloudflare deployment anymore. The app reads and writes the `CareerPath` database through the `CareerPathDb` data layer (Dapper + Microsoft.Data.SqlClient). The schema is in [`MyWebApp/SQL/CreateTables.sql`](MyWebApp/SQL/CreateTables.sql), the sample data in [`MyWebApp/SQL/InsertData.sql`](MyWebApp/SQL/InsertData.sql), and the report queries in [`SQL/Queries/`](SQL/Queries/). To (re)create the database locally:
 
 ```console
-sqlcmd -S . -E -C -i SQL/CreateTables.sql
-sqlcmd -S . -E -C -d CareerPath -i SQL/InsertData.sql
+sqlcmd -S . -E -C -i MyWebApp/SQL/CreateTables.sql
+sqlcmd -S . -E -C -d CareerPath -i MyWebApp/SQL/InsertData.sql
 ```
 
 No credentials are committed: `appsettings.json` contains a password-free placeholder. For container/SQL-auth deployments, supply the real connection string via the `ConnectionStrings__CareerPath` environment variable (e.g. `Server=127.0.0.1,1433;Database=CareerPath;User Id=sa;Password=<your-sa-password>;TrustServerCertificate=True;`). `appsettings.Development.json` overrides it with a trusted local connection under the same `CareerPath` key for local SQL Server development.
